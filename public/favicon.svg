@@ -1,33 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="ns-bg" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#2e2c23"/>
-      <stop offset="100%" stop-color="#171612"/>
+    <linearGradient id="og" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff661a"/>
+      <stop offset="55%" stop-color="#f54e00"/>
+      <stop offset="100%" stop-color="#d94200"/>
     </linearGradient>
-    <radialGradient id="ns-aura" cx="50%" cy="52%" r="48%">
-      <stop offset="0%" stop-color="#f54e00" stop-opacity="0.46"/>
-      <stop offset="55%" stop-color="#f54e00" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#f54e00" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="ns-orb" cx="38%" cy="32%" r="68%">
-      <stop offset="0%" stop-color="#ff944d"/>
-      <stop offset="45%" stop-color="#f54e00"/>
-      <stop offset="100%" stop-color="#b83400"/>
-    </radialGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ns-bg)"/>
-  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#f7f7f4" stroke-opacity="0.2" stroke-width="1.5"/>
-  <circle cx="32" cy="33" r="24" fill="url(#ns-aura)"/>
-  <path d="M12.5 19.5V15C12.5 13.6 13.6 12.5 15 12.5H19.5" stroke="#f7f7f4" stroke-opacity="0.32" stroke-width="1.8" stroke-linecap="round"/>
-  <path d="M44.5 12.5H49C50.4 12.5 51.5 13.6 51.5 15V19.5" stroke="#f7f7f4" stroke-opacity="0.32" stroke-width="1.8" stroke-linecap="round"/>
-  <path d="M12.5 44.5V49C12.5 50.4 13.6 51.5 15 51.5H19.5" stroke="#f7f7f4" stroke-opacity="0.32" stroke-width="1.8" stroke-linecap="round"/>
-  <path d="M44.5 51.5H49C50.4 51.5 51.5 50.4 51.5 49V44.5" stroke="#f7f7f4" stroke-opacity="0.32" stroke-width="1.8" stroke-linecap="round"/>
-  <line x1="32" y1="11.5" x2="32" y2="15.5" stroke="#ff7a2f" stroke-width="2.2" stroke-linecap="round"/>
-  <line x1="22.5" y1="14.2" x2="24.5" y2="17.8" stroke="#ff7a2f" stroke-opacity="0.88" stroke-width="2.1" stroke-linecap="round"/>
-  <line x1="41.5" y1="14.2" x2="39.5" y2="17.8" stroke="#ff7a2f" stroke-opacity="0.88" stroke-width="2.1" stroke-linecap="round"/>
-  <path d="M13 34C17.6 25.8 24.2 21.8 32 21.8C39.8 21.8 46.4 25.8 51 34C46.4 42.2 39.8 46.2 32 46.2C24.2 46.2 17.6 42.2 13 34Z" fill="#181713" fill-opacity="0.72" stroke="#f7f7f4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="32" cy="34" r="10.2" stroke="#f7f7f4" stroke-opacity="0.22" stroke-width="1"/>
-  <circle cx="32" cy="34" r="7.4" fill="url(#ns-orb)"/>
-  <circle cx="32" cy="34" r="2.7" fill="#f7f7f4"/>
-  <circle cx="35.1" cy="30.9" r="1.15" fill="#ffffff" fill-opacity="0.9"/>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#og)"/>
+  <path d="M10.5 32C15.8 22 23.4 17 32 17C40.6 17 48.2 22 53.5 32C48.2 42 40.6 47 32 47C23.4 47 15.8 42 10.5 32Z" fill="#ffffff"/>
+  <circle cx="32" cy="32" r="9.6" fill="#26251e"/>
+  <circle cx="35.3" cy="28.7" r="3.1" fill="#ffffff"/>
 </svg>

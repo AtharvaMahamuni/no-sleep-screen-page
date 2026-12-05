@@ -1,9 +1,10 @@
 // NoSleep Service Worker (CacheFirst for static assets, NetworkFirst for HTML)
-const CACHE_NAME = 'nosleep-shell-v1';
+const CACHE_NAME = 'nosleep-shell-v3';
 
 const STATIC_SHELL = [
   '/',
-  '/favicon.svg',
+  '/favicon.svg?v=3',
+  '/favicon-48.png?v=3',
   '/site.webmanifest',
   '/offline/'
 ];
