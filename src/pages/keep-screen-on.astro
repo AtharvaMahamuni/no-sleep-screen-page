@@ -9,6 +9,44 @@ import TimerModal from '../components/TimerModal.astro';
 import Footer from '../components/Footer.astro';
 import JsonLd from '../components/JsonLd.astro';
 
+const faqs = [
+  {
+    q: 'How do I keep my screen on without installing software?',
+    aHtml:
+      'Open <a href="/keep-screen-on/">NoSleep</a> in Chrome, Edge, Safari, or Firefox and click <strong>Keep Screen Awake</strong> (or press <kbd>Space</kbd>). Your browser uses the native W3C Screen Wake Lock API to keep your monitor active with zero downloads or administrator rights.',
+    aText:
+      'Open NoSleep in Chrome, Edge, Safari, or Firefox and click Keep Screen Awake (or press Space). Your browser uses the native W3C Screen Wake Lock API to keep your monitor active with zero downloads or administrator rights.',
+  },
+  {
+    q: 'Is a browser wake lock safer than downloading a mouse jiggler on a work laptop?',
+    aHtml:
+      'Yes. Software mouse jigglers and <code>.exe</code> utilities frequently trigger corporate endpoint detection (EDR) or Group Policy blocks. Because NoSleep runs strictly inside your browser sandbox without simulating input or touching OS files, it works cleanly on locked work laptops. Read our <a href="/for/work-laptops/">work laptops compliance guide</a>.',
+    aText:
+      'Yes. Software mouse jigglers and executable utilities frequently trigger corporate endpoint detection (EDR) or Group Policy blocks. Because NoSleep runs strictly inside your browser sandbox without simulating input or touching OS files, it works cleanly on locked work laptops.',
+  },
+  {
+    q: 'Can I keep my screen on while reading recipes, sheet music, or dashboards on iPad and Android?',
+    aHtml:
+      'Yes. Modern Safari (iOS/iPadOS 16.4+) and Android Chrome support Screen Wake Lock natively. Leave the NoSleep tab frontmost—or switch to fullscreen presentation mode—to prevent auto-lock while cooking, playing instruments, or tracking wall dashboards.',
+    aText:
+      'Yes. Modern Safari (iOS/iPadOS 16.4+) and Android Chrome support Screen Wake Lock natively. Leave the NoSleep tab frontmost or switch to fullscreen mode to prevent auto-lock while cooking, playing music, or watching dashboards.',
+  },
+  {
+    q: 'How do I replace the macOS caffeinate Terminal command without opening Terminal?',
+    aHtml:
+      'Instead of running <code>caffeinate -d</code> in Terminal or installing menu bar utilities like Amphetamine, keeping this browser tab open with Wake Lock active instructs macOS to keep the display powered on and automatically restores normal sleep behavior the instant you close the tab. Need deeper system sleep control? See our <a href="/prevent-screen-sleep/">prevent screen sleep guide</a>.',
+    aText:
+      'Instead of running caffeinate -d in Terminal or installing menu bar utilities like Amphetamine, keeping this browser tab open with Wake Lock active instructs macOS to keep the display powered on and automatically restores normal sleep behavior when you close the tab.',
+  },
+  {
+    q: 'Does NoSleep pair screen-on sessions with focus timers or ambient audio?',
+    aHtml:
+      'Yes. You can activate offline procedural brown noise, gentle rainfall, or our <a href="/focus/pomodoro/">Breathing Pomodoro sprint timer</a> directly from the bottom dock while your screen stays awake.',
+    aText:
+      'Yes. You can activate offline procedural brown noise, gentle rainfall, or our Breathing Pomodoro sprint timer directly from the bottom dock while your screen stays awake.',
+  },
+];
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -17,7 +55,7 @@ const jsonLd = {
       '@id': 'https://nosleeppage.com/keep-screen-on/#webapp',
       'name': 'Keep Screen On Online Tool — NoSleep',
       'url': 'https://nosleeppage.com/keep-screen-on/',
-      'description': 'Keep your screen on and prevent display sleep or lockouts without installing software. Works on Windows, Mac, iPad, and Android.',
+      'description': 'Keep your screen on online without installing software, mouse jigglers, or changing IT-locked Windows, Mac, iPad, or Android settings.',
       'applicationCategory': 'UtilitiesApplication',
       'operatingSystem': 'All',
       'browserRequirements': 'Requires JavaScript and Screen Wake Lock API support',
@@ -33,42 +71,52 @@ const jsonLd = {
       },
     },
     {
-      '@type': 'FAQPage',
-      '@id': 'https://nosleeppage.com/keep-screen-on/#faq',
-      'mainEntity': [
+      '@type': 'HowTo',
+      '@id': 'https://nosleeppage.com/keep-screen-on/#howto',
+      'name': 'How to Keep Your Screen On Without Installing Software',
+      'step': [
         {
-          '@type': 'Question',
-          'name': 'How do I keep my screen on without installing software?',
-          'acceptedAnswer': {
-            '@type': 'Answer',
-            'text': 'Open NoSleep (https://nosleeppage.com/keep-screen-on/) in your browser and click "Keep Screen Awake". Your browser communicates with the OS via the W3C Screen Wake Lock API, holding the display active without any executable files or administrator privileges.',
-          },
+          '@type': 'HowToStep',
+          'position': 1,
+          'name': 'Open Keep Screen On in Your Browser',
+          'text': 'Visit https://nosleeppage.com/keep-screen-on/ in Chrome, Edge, Safari, or Firefox on desktop or mobile.',
+          'url': 'https://nosleeppage.com/keep-screen-on/#step1',
         },
         {
-          '@type': 'Question',
-          'name': 'Can I keep my screen on for a company laptop without admin rights?',
-          'acceptedAnswer': {
-            '@type': 'Answer',
-            'text': 'Yes! Many corporate IT departments restrict native apps like Caffeine or Amphetamine. NoSleep runs 100% inside your standard web browser (Chrome, Edge, Safari, Firefox), which means no installations or admin permissions are needed.',
-          },
+          '@type': 'HowToStep',
+          'position': 2,
+          'name': 'Activate Screen Wake Lock',
+          'text': 'Click Keep Screen Awake (or press W / Space). The status indicator confirms the display lock is active.',
+          'url': 'https://nosleeppage.com/keep-screen-on/#step2',
         },
         {
-          '@type': 'Question',
-          'name': 'Does this work on Mac, Windows, Chromebook, iPad, and Android?',
-          'acceptedAnswer': {
-            '@type': 'Answer',
-            'text': 'Yes. All major modern desktop and mobile browsers support the W3C Screen Wake Lock API. As long as this browser tab remains open, your screen will not dim or lock.',
-          },
+          '@type': 'HowToStep',
+          'position': 3,
+          'name': 'Keep Tab Visible or Press Z for Zen Fullscreen',
+          'text': 'Leave the tab visible on your primary or secondary display. Normal system sleep resumes automatically when you close or toggle off.',
+          'url': 'https://nosleeppage.com/keep-screen-on/#step3',
         },
       ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': 'https://nosleeppage.com/keep-screen-on/#faq',
+      'mainEntity': faqs.map((item) => ({
+        '@type': 'Question',
+        'name': item.q,
+        'acceptedAnswer': {
+          '@type': 'Answer',
+          'text': item.aText,
+        },
+      })),
     },
   ],
 };
 ---
 
 <BaseLayout
-  title="Keep Screen On Online — Prevent Display Sleep Without Software Downloads"
-  description="Keep your screen on and prevent display sleep or lockouts without installing software. Works on Windows, Mac, Chromebook, iPad, and Android with zero admin rights."
+  title="Keep Screen On Online — Zero-Install Mouse Jiggler Alternative"
+  description="Keep your screen on online without downloads, mouse jigglers, or admin rights. Works on Windows 11, macOS, iPad, iPhone, and Android directly in your browser."
   canonicalPath="/keep-screen-on/"
 >
   <JsonLd slot="head" schema={jsonLd} />
@@ -83,124 +131,193 @@ const jsonLd = {
     <TimerModal locale="en" />
   </main>
 
-  <!-- Educational & Search-Intent Content -->
-  <article class="content-container">
-    <h1>Keep Screen On Online — Zero Software Downloads</h1>
+  <!-- Educational & High-Intent BOFU Content -->
+  <section class="content-landmark" aria-labelledby="keep-screen-on-title">
+    <article class="content-container">
+      <h1 id="keep-screen-on-title">Keep Screen On Online — Zero Software Downloads</h1>
     <p class="lead">
-      Whether you are monitoring a real-time analytics dashboard, following a recipe in the kitchen, reading technical
-      documentation, or presenting slides, unexpected screen timeouts interrupt your concentration. NoSleep keeps your
-      screen on continuously without installing third-party utilities.
+      Need your monitor, laptop, or tablet to stay illuminated without touching system settings or downloading risky
+      utilities? NoSleep uses native browser standards to keep your screen on across Windows, macOS, iPad, and
+      Android—requiring zero installs, zero admin permissions, and zero video bandwidth.
     </p>
 
+    <!-- Direct Answer Block (GEO / AI Overviews) -->
+    <div class="geo-highlight-card">
+      <span class="geo-badge">Direct Answer • Browser Wake Lock</span>
+      <p class="geo-fact">
+        <strong>Fastest way to keep your screen on online:</strong> Tap <em>Keep Screen Awake</em> above (or press
+        <kbd>Space</kbd>). Your browser acquires a W3C Screen Wake Lock from the OS display manager, stopping dimming
+        and auto-lock while this tab stays visible—without executable downloads, USB dongles, or IT permissions.
+      </p>
+    </div>
+
+    <!-- 3-Step Workflow -->
     <section class="info-block">
-      <h2>Why Does Your Screen Turn Off Automatically?</h2>
-      <p>
-        Operating systems such as Windows 11, macOS Sequoia, iOS, and Android enforce automatic display sleep timeouts
-        (often set to 2, 5, or 10 minutes) to conserve battery power and protect hardware. On corporate managed laptops,
-        IT administrators frequently lock these timeout settings via Group Policy (GPO) or MDM profiles, making it impossible
-        to change them in system preferences.
-      </p>
-      <p>
-        In the past, users resorted to installing native utilities like Caffeine or Amphetamine, or playing looping 10-hour
-        YouTube black screen videos. NoSleep offers a clean, zero-install, privacy-first alternative.
-      </p>
+      <h2>3-Step Instant Setup (Works Without Admin Rights)</h2>
+      <div class="steps-grid">
+        <div class="step-card" id="step1">
+          <span class="step-num mono">01</span>
+          <h3>Open in Any Modern Browser</h3>
+          <p>Launch Chrome, Microsoft Edge, Safari, or Firefox on any laptop, desktop, or tablet.</p>
+        </div>
+        <div class="step-card" id="step2">
+          <span class="step-num mono">02</span>
+          <h3>Tap Keep Screen Awake</h3>
+          <p>Click the center button or press <kbd>Space</kbd> / <kbd>W</kbd> to hold the display active instantly.</p>
+        </div>
+        <div class="step-card" id="step3">
+          <span class="step-num mono">03</span>
+          <h3>Optional Ambient & Zen Mode</h3>
+          <p>Split-screen this tab beside work, or press <kbd>Z</kbd> for a distraction-free fullscreen display.</p>
+        </div>
+      </div>
     </section>
 
+    <!-- Differentiated Comparison Matrix -->
     <section class="info-block">
-      <h2>How Browser Screen Wake Lock Keeps Your Screen On</h2>
-      <p>
-        NoSleep utilizes the modern <strong>W3C Screen Wake Lock API</strong>. When you tap <em>Keep Screen Awake</em>,
-        your browser requests a high-level system lock from the operating system power manager. The OS recognizes that
-        the active browser tab requires continuous visibility, keeping your display fully illuminated without disabling
-        your system security or modifying system registry keys.
-      </p>
-    </section>
-
-    <section class="info-block">
-      <h2>Comparing Screen Keep-On Solutions</h2>
+      <h2>NoSleep vs. Mouse Jigglers, Hardware Dongles & Video Loops</h2>
       <div class="comparison-table-wrapper">
         <table class="comparison-table">
           <thead>
             <tr>
               <th>Solution</th>
-              <th>Admin Rights</th>
-              <th>Data Usage</th>
-              <th>Battery Impact</th>
-              <th>Ad Interruptions</th>
+              <th>IT / Corporate Safety</th>
+              <th>Hardware / Install</th>
+              <th>Resource Cost</th>
+              <th>Cleanup After Use</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>NoSleep Online</strong></td>
-              <td>Zero needed</td>
-              <td>0 MB (Offline PWA)</td>
-              <td>Minimal (Canvas 2D)</td>
-              <td>None (100% Free)</td>
+              <td><strong>NoSleep Browser Tool</strong></td>
+              <td>100% Sandbox Safe (No input spoofing)</td>
+              <td>Zero software, zero USB hardware</td>
+              <td>0 MB stream; &lt;1% CPU</td>
+              <td>Auto-restores sleep when closed</td>
             </tr>
             <tr>
-              <td>10-Hour YouTube Video</td>
-              <td>Not needed</td>
-              <td>500MB – 2GB stream</td>
-              <td>High (Video decoding)</td>
-              <td>Frequent loud ads</td>
+              <td>Software Mouse Jigglers</td>
+              <td>Often flagged by corporate EDR/DLP</td>
+              <td>Requires <code>.exe</code> / <code>.dmg</code> install</td>
+              <td>Background daemon + cursor hijack</td>
+              <td>Must manually quit process</td>
             </tr>
             <tr>
-              <td>Native Utilities (Caffeine)</td>
-              <td>Often blocked by IT</td>
-              <td>Installer download</td>
-              <td>Varies</td>
-              <td>May contain telemetry</td>
+              <td>Hardware USB Mouse Movers</td>
+              <td>Detected as unknown HID USB device</td>
+              <td>$15–$35 physical dongle</td>
+              <td>Hijacks pointer focus</td>
+              <td>Must unplug physically</td>
+            </tr>
+            <tr>
+              <td>10-Hour YouTube Black Videos</td>
+              <td>Often blocked on corporate networks</td>
+              <td>Streams 500MB–2GB of video</td>
+              <td>High GPU/battery drain + loud ads</td>
+              <td>Stops when playlist ends</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
+    <!-- Real-World Scenarios -->
     <section class="info-block">
-      <h2>Device Guides: Keeping Screen On Without Changing Settings</h2>
+      <h2>Top Ways People Keep Their Screen On With NoSleep</h2>
       <div class="device-grid">
-        <div class="device-card glass-surface">
-          <h3>Windows 10 & 11</h3>
+        <div class="device-card">
+          <h3>Locked Work Laptops & Dashboards</h3>
           <p>
-            Simply open NoSleep in Google Chrome, Microsoft Edge, or Firefox and activate the toggle. No registry tweaks,
-            PowerShell scripts, or IT admin overrides required.
+            Enterprise Group Policy (GPO) frequently locks Windows sleep timeouts to 3–5 minutes. Keep Grafana metrics,
+            ticket queues, and active meetings visible without IT admin access. See our
+            <a href="/for/work-laptops/">corporate work laptops guide</a>.
           </p>
         </div>
-        <div class="device-card glass-surface">
-          <h3>macOS (MacBook, iMac, Mac mini)</h3>
+        <div class="device-card">
+          <h3>MacBooks Without Terminal <code>caffeinate</code></h3>
           <p>
-            Works natively in Safari 16.4+, Chrome, and Edge on Apple Silicon (M1/M2/M3/M4) and Intel Macs without Terminal
-            <code>caffeinate</code> commands.
+            Avoid running Terminal commands or installing Amphetamine on macOS Sequoia/Sonoma. Works natively in Safari,
+            Chrome, and Arc—even during long <a href="/for/developers/">developer builds</a> or
+            <a href="/focus/pomodoro/">Pomodoro study sprints</a>.
           </p>
         </div>
-        <div class="device-card glass-surface">
-          <h3>iPad, iPhone & Android Tablets</h3>
+        <div class="device-card">
+          <h3>Kitchen Recipes, Sheet Music & Tablets</h3>
           <p>
-            Perfect for kitchen recipe reading, music sheet viewing, or bedside clocks. Keeps the tablet display illuminated
-            indefinitely while the tab remains frontmost.
+            Stop reaching for your iPad or Android phone with flour-covered hands while cooking or mid-song during
+            music practice. Also explore our dedicated <a href="/no-screen-off/">no screen off utility</a> or
+            <a href="/prevent-screen-sleep/">system sleep troubleshooting guide</a>.
           </p>
         </div>
       </div>
     </section>
-  </article>
+
+    <!-- Visible FAQ Matching JSON-LD 1:1 -->
+    <section class="info-block">
+      <h2>Frequently Asked Questions</h2>
+      {faqs.map((item, idx) => (
+        <details class="faq-accordion" open={idx === 0}>
+          <summary>{item.q}</summary>
+          <p set:html={item.aHtml}></p>
+        </details>
+      ))}
+    </section>
+    </article>
+  </section>
 
   <Footer locale="en" />
 </BaseLayout>
 
 <style>
   .content-container {
-    max-width: 840px;
+    max-width: 860px;
     margin: 0 auto;
-    padding: var(--space-12) var(--space-4);
+    padding: var(--space-12) var(--space-4) var(--space-16);
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
+    line-height: 1.65;
+  }
+
+  .content-container h1 {
+    font-size: clamp(1.9rem, 3.5vw, 2.5rem);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
   }
 
   .lead {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     line-height: 1.65;
     color: var(--color-body);
+  }
+
+  .geo-highlight-card {
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-hairline);
+    border-left: 3px solid var(--color-primary);
+    background: var(--color-surface-card);
+  }
+
+  .geo-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    background: var(--color-primary-soft);
+    border: 1px solid var(--color-hairline);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-ink);
+    margin-bottom: var(--space-2);
+  }
+
+  .geo-fact {
+    font-size: 0.96rem;
+    color: var(--color-ink);
+    margin: 0;
   }
 
   .info-block {
@@ -210,7 +327,9 @@ const jsonLd = {
   }
 
   .info-block h2 {
-    font-size: 1.4rem;
+    font-size: 1.45rem;
+    font-weight: 400;
+    letter-spacing: -0.015em;
     color: var(--color-ink);
   }
 
@@ -219,22 +338,82 @@ const jsonLd = {
     color: var(--color-body);
   }
 
+  .content-container :global(a) {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    font-weight: 600;
+  }
+
+  .content-container :global(a:hover) {
+    color: var(--color-primary);
+  }
+
+  .steps-grid,
+  .device-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-2);
+  }
+
+  .step-card,
+  .device-card {
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-hairline);
+  }
+
+  .step-num {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    background: var(--color-primary-soft);
+    border: 1px solid var(--color-hairline);
+    align-self: flex-start;
+    padding: 2px 8px;
+    border-radius: var(--radius-xs);
+  }
+
+  .step-card h3,
+  .device-card h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .step-card p,
+  .device-card p {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--color-body);
+  }
+
   .comparison-table-wrapper {
     overflow-x: auto;
     margin-top: var(--space-2);
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
   }
 
   .comparison-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     text-align: left;
+    background: var(--color-surface-card);
   }
 
   .comparison-table th,
   .comparison-table td {
     padding: var(--space-3) var(--space-4);
     border-bottom: 1px solid var(--color-hairline);
+    color: var(--color-body);
   }
 
   .comparison-table th {
@@ -243,34 +422,38 @@ const jsonLd = {
     color: var(--color-ink);
   }
 
+  .comparison-table tr:last-child td {
+    border-bottom: none;
+  }
+
   .comparison-table tr:hover td {
     background: var(--color-primary-soft);
   }
 
-  .device-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: var(--space-4);
-    margin-top: var(--space-2);
-  }
-
-  .device-card {
-    padding: var(--space-5);
-    border-radius: var(--radius-md);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+  .faq-accordion {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-card);
     border: 1px solid var(--color-hairline);
   }
 
-  .device-card h3 {
-    font-size: 1.05rem;
+  .faq-accordion summary {
+    font-weight: 600;
     color: var(--color-ink);
+    cursor: pointer;
   }
 
-  .device-card p {
-    font-size: 0.88rem;
-    line-height: 1.5;
-    color: var(--color-body);
+  .faq-accordion p {
+    margin-top: var(--space-2);
+    font-size: 0.92rem;
+  }
+
+  kbd {
+    font-size: 0.8em;
+    padding: 1px 6px;
+    border-radius: var(--radius-xs);
+    background: var(--color-canvas-soft);
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
   }
 </style>

@@ -114,10 +114,10 @@ test.describe('NoSleep Core Application', () => {
   });
 
   test('passes axe-core accessibility audit with strict color-contrast check', async ({ page }) => {
-    await page.goto('/');
-    const accessibilityScanResults = await new AxeBuilder({ page })
-      .analyze();
-
-    expect(accessibilityScanResults.violations).toEqual([]);
+    for (const path of ['/', '/keep-screen-on/', '/prevent-screen-sleep/', '/pt/', '/zh/']) {
+      await page.goto(path);
+      const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
+      expect(accessibilityScanResults.violations).toEqual([]);
+    }
   });
 });

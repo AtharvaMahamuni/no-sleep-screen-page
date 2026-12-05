@@ -31,15 +31,17 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'nav.credits': 'Credits',
 
     'wakelock.idle': 'Keep Screen Awake',
+    'wakelock.shortIdle': 'Idle ○',
     'wakelock.requesting': 'Activating...',
     'wakelock.active': 'Screen Awake Active',
+    'wakelock.shortActive': 'Active ●',
     'wakelock.released': 'Screen Sleep Restored',
     'wakelock.unsupported': 'Wake Lock Unsupported',
     'wakelock.error': 'Wake Lock Failed',
     'wakelock.heroIdle': 'Keep Screen Awake',
     'wakelock.heroActive': 'Screen Awake is Active',
     'wakelock.heroDescIdle': 'Prevents your screen from sleeping, dimming, or locking.',
-    'wakelock.heroDescActive': 'Your display will remain awake while this tab is open.',
+    'wakelock.heroDescActive': 'Display will stay on while this tab is open • Tap to release',
     'wakelock.tapToDeactivate': 'Tap to deactivate screen wake',
     'wakelock.hotkeyHint': 'Press Space or W to toggle',
 
@@ -88,10 +90,13 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.lowPower': 'Low Power Mode',
 
     'seo.quickAnswers': 'Common Questions',
+    'seo.faqSubtitle': 'Clear, factual information regarding browser screen wake locks and ambient focus.',
     'seo.whatIs': 'What is NoSleep?',
     'seo.whatIsAnswer': 'NoSleep is a zero-install ambient web application that utilizes the modern Screen Wake Lock API to prevent your monitor, tablet, or phone from sleeping while offering ambient soundscapes and relaxing generative visuals.',
     'seo.privacy': '100% Client-Side Privacy',
     'seo.privacyAnswer': 'No personal data, telemetry, or cookies are collected. All sound mixing, timers, and animations run strictly in your browser.',
+    'footer.clientSide': '100% Client-Side',
+    'footer.craftedBy': 'Crafted by',
   },
 
   es: {
@@ -112,15 +117,17 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'nav.credits': 'Créditos',
 
     'wakelock.idle': 'Mantener Pantalla Activa',
+    'wakelock.shortIdle': 'Inactivo ○',
     'wakelock.requesting': 'Activando...',
     'wakelock.active': 'Pantalla Activa Activada',
+    'wakelock.shortActive': 'Activo ●',
     'wakelock.released': 'Reposo Restaurado',
     'wakelock.unsupported': 'No compatible',
     'wakelock.error': 'Error de activación',
     'wakelock.heroIdle': 'Mantener Pantalla Activa',
     'wakelock.heroActive': 'Pantalla Activa Activada',
     'wakelock.heroDescIdle': 'Evita que su pantalla se apague, atenúe o bloquee.',
-    'wakelock.heroDescActive': 'Su pantalla permanecerá encendida mientras esta pestaña esté abierta.',
+    'wakelock.heroDescActive': 'La pantalla seguirá encendida mientras esta pestaña esté abierta • Toque para soltar',
     'wakelock.tapToDeactivate': 'Toque para desactivar',
     'wakelock.hotkeyHint': 'Presione Espacio o W para alternar',
 
@@ -169,10 +176,13 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.lowPower': 'Ahorro de Batería',
 
     'seo.quickAnswers': 'Preguntas Frecuentes',
+    'seo.faqSubtitle': 'Información clara y práctica sobre el bloqueo de reposo en navegador y concentración.',
     'seo.whatIs': '¿Qué es NoSleep?',
     'seo.whatIsAnswer': 'NoSleep es una aplicación web ambiental que usa la API Screen Wake Lock para evitar que su pantalla se apague, complementada con sonidos relajantes.',
     'seo.privacy': 'Privacidad 100% en el Navegador',
     'seo.privacyAnswer': 'No recopilamos datos personales ni usamos cookies de seguimiento. Todo se ejecuta localmente en su dispositivo.',
+    'footer.clientSide': '100% en su Navegador',
+    'footer.craftedBy': 'Creado por',
   },
 
   de: {
@@ -193,15 +203,17 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'nav.credits': 'Credits',
 
     'wakelock.idle': 'Bildschirm aktiv halten',
+    'wakelock.shortIdle': 'Bereit ○',
     'wakelock.requesting': 'Wird aktiviert...',
     'wakelock.active': 'Bildschirm Aktiv',
+    'wakelock.shortActive': 'Aktiv ●',
     'wakelock.released': 'Ruhezustand aktiv',
     'wakelock.unsupported': 'Nicht unterstützt',
     'wakelock.error': 'Fehler',
     'wakelock.heroIdle': 'Bildschirm aktiv halten',
     'wakelock.heroActive': 'Bildschirm Aktiv',
     'wakelock.heroDescIdle': 'Verhindert, dass Ihr Bildschirm ausgeht, abdunkelt oder sperrt.',
-    'wakelock.heroDescActive': 'Ihr Bildschirm bleibt an, solange dieser Tab geöffnet ist.',
+    'wakelock.heroDescActive': 'Ihr Bildschirm bleibt an, solange dieser Tab geöffnet ist • Zum Beenden tippen',
     'wakelock.tapToDeactivate': 'Tippen zum Deaktivieren',
     'wakelock.hotkeyHint': 'Leertaste oder W zum Umschalten drücken',
 
@@ -250,10 +262,13 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.lowPower': 'Energiesparmodus',
 
     'seo.quickAnswers': 'Häufige Fragen',
+    'seo.faqSubtitle': 'Klare Fakten zur Screen Wake Lock API im Browser und konzentriertem Arbeiten.',
     'seo.whatIs': 'Was ist NoSleep?',
     'seo.whatIsAnswer': 'NoSleep ist ein browserbasiertes Tool, das das automatische Sperren des Bildschirms verhindert und beruhigende Hintergrundklänge bietet.',
     'seo.privacy': '100% Client-seitiger Datenschutz',
     'seo.privacyAnswer': 'Keine Cookies, keine Tracker, keine Kontopflicht. Alle Daten verbleiben lokal in Ihrem Browser.',
+    'footer.clientSide': '100% Client-seitig',
+    'footer.craftedBy': 'Entwickelt von',
   },
 
   fr: {
@@ -274,15 +289,17 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'nav.credits': 'Crédits',
 
     'wakelock.idle': 'Garder l\'écran allumé',
+    'wakelock.shortIdle': 'Inactif ○',
     'wakelock.requesting': 'Activation...',
     'wakelock.active': 'Écran Actif',
+    'wakelock.shortActive': 'Actif ●',
     'wakelock.released': 'Veille rétablie',
     'wakelock.unsupported': 'Non supporté',
     'wakelock.error': 'Erreur',
     'wakelock.heroIdle': 'Garder l\'écran allumé',
     'wakelock.heroActive': 'Écran Actif',
     'wakelock.heroDescIdle': 'Empêche votre écran de se mettre en veille ou de s’assombrir.',
-    'wakelock.heroDescActive': 'Votre écran restera allumé tant que cet onglet reste ouvert.',
+    'wakelock.heroDescActive': 'Votre écran reste allumé tant que cet onglet est ouvert • Appuyez pour désactiver',
     'wakelock.tapToDeactivate': 'Appuyez pour désactiver',
     'wakelock.hotkeyHint': 'Appuyez sur Espace ou W pour basculer',
 
@@ -331,10 +348,13 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.lowPower': 'Mode Économie',
 
     'seo.quickAnswers': 'Questions Fréquentes',
+    'seo.faqSubtitle': 'Informations claires sur le verrouillage de veille écran dans le navigateur.',
     'seo.whatIs': 'Qu\'est-ce que NoSleep ?',
     'seo.whatIsAnswer': 'NoSleep est une application web qui empêche la mise en veille automatique de votre écran tout en diffusant des sons d\'ambiance apaisants.',
     'seo.privacy': 'Confidentialité 100% Locale',
     'seo.privacyAnswer': 'Aucun cookie, aucun traceur, aucun compte requis. Tout fonctionne directement dans votre navigateur.',
+    'footer.clientSide': '100% Côté Client',
+    'footer.craftedBy': 'Créé par',
   },
 
   pt: {
@@ -355,15 +375,17 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'nav.credits': 'Créditos',
 
     'wakelock.idle': 'Manter Tela Ligada',
+    'wakelock.shortIdle': 'Inativo ○',
     'wakelock.requesting': 'Ativando...',
     'wakelock.active': 'Tela Sempre Ativa',
+    'wakelock.shortActive': 'Ativa ●',
     'wakelock.released': 'Bloqueio Restaurado',
     'wakelock.unsupported': 'Não suportado',
     'wakelock.error': 'Erro',
     'wakelock.heroIdle': 'Manter Tela Ligada',
     'wakelock.heroActive': 'Tela Sempre Ativa',
     'wakelock.heroDescIdle': 'Impede que a sua tela desligue, escureça ou bloqueie.',
-    'wakelock.heroDescActive': 'A tela permanecerá ligada enquanto esta aba estiver aberta.',
+    'wakelock.heroDescActive': 'A tela ficará ligada enquanto esta aba estiver aberta • Toque para desativar',
     'wakelock.tapToDeactivate': 'Toque para desativar',
     'wakelock.hotkeyHint': 'Pressione Espaço ou W para alternar',
 
@@ -411,11 +433,14 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.system': 'Sistema',
     'ui.lowPower': 'Economia de Bateria',
 
-    'seo.quickAnswers': 'Dúvidas Comuns',
+    'seo.quickAnswers': 'Perguntas Frequentes',
+    'seo.faqSubtitle': 'Respostas diretas sobre como manter a tela ligada no navegador sem instalar programas.',
     'seo.whatIs': 'O que é o NoSleep?',
-    'seo.whatIsAnswer': 'NoSleep é uma ferramenta web que impede o bloqueio automático de tela do seu dispositivo sem instalar nada.',
+    'seo.whatIsAnswer': 'NoSleep é uma ferramenta web gratuita que usa a API Screen Wake Lock para manter a tela ligada sem instalar programas.',
     'seo.privacy': 'Privacidade 100% no Navegador',
-    'seo.privacyAnswer': 'Nenhum dado é coletado ou enviado a servidores. Todo o processamento ocorre no seu computador ou celular.',
+    'seo.privacyAnswer': 'Nenhum dado pessoal é coletado. Todo o bloqueio de suspensão e o áudio funcionam localmente no seu dispositivo.',
+    'footer.clientSide': '100% Local no Navegador',
+    'footer.craftedBy': 'Criado por',
   },
 
   ja: {
@@ -436,15 +461,17 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'nav.credits': 'クレジット',
 
     'wakelock.idle': '画面スリープ防止をON',
+    'wakelock.shortIdle': '待機中 ○',
     'wakelock.requesting': '起動中...',
     'wakelock.active': '画面常時表示中',
+    'wakelock.shortActive': '常時点灯中 ●',
     'wakelock.released': '通常スリープに戻りました',
     'wakelock.unsupported': '非対応ブラウザ',
     'wakelock.error': 'エラー',
     'wakelock.heroIdle': '画面スリープ防止をON',
     'wakelock.heroActive': '画面常時表示中 (アクティブ)',
     'wakelock.heroDescIdle': '画面の自動消灯、スリープ、ロックを確実に防止します。',
-    'wakelock.heroDescActive': 'このタブが開いている間、画面は点灯し続けます。',
+    'wakelock.heroDescActive': 'このタブが開いている間、画面は点灯し続けます • タップで解除',
     'wakelock.tapToDeactivate': 'タップして解除',
     'wakelock.hotkeyHint': 'Space または W キーで切替',
 
@@ -493,10 +520,13 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.lowPower': '省電力モード',
 
     'seo.quickAnswers': 'よくある質問',
+    'seo.faqSubtitle': 'ブラウザでの画面スリープ防止（Screen Wake Lock）と環境音に関する詳細情報。',
     'seo.whatIs': 'NoSleepとは？',
     'seo.whatIsAnswer': 'NoSleepはScreen Wake Lock APIを活用して、ブラウザだけで画面の自動消灯を防ぐ無料のWebツールです。',
     'seo.privacy': 'プライバシー保護',
     'seo.privacyAnswer': 'アカウント不要、Cookie不使用。すべての処理はお手元のブラウザ内で安全に行われます。',
+    'footer.clientSide': '100% クライアント側動作',
+    'footer.craftedBy': '制作:',
   },
 
   zh: {
@@ -517,15 +547,17 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'nav.credits': '鸣谢',
 
     'wakelock.idle': '保持屏幕常亮',
+    'wakelock.shortIdle': '未开启 ○',
     'wakelock.requesting': '正在开启...',
     'wakelock.active': '屏幕常亮已激活',
+    'wakelock.shortActive': '常亮中 ●',
     'wakelock.released': '已恢复自动休眠',
     'wakelock.unsupported': '浏览器暂不支持',
     'wakelock.error': '激活失败',
     'wakelock.heroIdle': '保持屏幕常亮',
     'wakelock.heroActive': '屏幕常亮已激活',
     'wakelock.heroDescIdle': '防止您的显示器进入睡眠、变暗或自动锁定。',
-    'wakelock.heroDescActive': '只要此标签页保持开启，屏幕将始终保持唤醒。',
+    'wakelock.heroDescActive': '只要此标签页保持开启，屏幕将始终保持唤醒 • 点击停止',
     'wakelock.tapToDeactivate': '点击停止保持常亮',
     'wakelock.hotkeyHint': '按空格键或 W 键快速切换',
 
@@ -574,9 +606,12 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.lowPower': '低电量节能模式',
 
     'seo.quickAnswers': '常见问题',
+    'seo.faqSubtitle': '关于浏览器屏幕唤醒锁（Screen Wake Lock）与防熄屏的清晰解答。',
     'seo.whatIs': '什么是 NoSleep？',
     'seo.whatIsAnswer': 'NoSleep 是一个免安装的网页端工具，利用最新的屏幕唤醒锁（Screen Wake Lock API）技术，防止显示器进入休眠。',
     'seo.privacy': '100% 本地隐私安全',
-    'seo.privacyAnswer': '无需注册登录，绝不收集个人数据或使用追踪 Cookie，所有声音生成和动画均在本地浏览器中运行。',
+    'seo.privacyAnswer': '无需注册登录，所有声音生成、唤醒锁与计时均在本地浏览器中运行。',
+    'footer.clientSide': '100% 浏览器本地运行',
+    'footer.craftedBy': '作者:',
   },
 };

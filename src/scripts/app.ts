@@ -113,45 +113,47 @@ export class NoSleepApp {
     this.wakeLock.onStatusChange(status => {
       trackEvent('wake_lock_status', { status });
 
-      // 1. Update Header Pill
+      // 1. Update Header Pill (respecting locale strings via dataset)
       if (headerBadge) headerBadge.setAttribute('data-status', status);
       if (headerBtn) {
+        const hd = headerBtn.dataset;
         if (status === 'active') {
           headerBtn.classList.add('active');
-          if (headerLabel) headerLabel.textContent = 'Active ●';
+          if (headerLabel) headerLabel.textContent = hd.labelActive || 'Active ●';
         } else if (status === 'requesting') {
-          if (headerLabel) headerLabel.textContent = 'Connecting...';
+          if (headerLabel) headerLabel.textContent = hd.labelRequesting || 'Connecting...';
         } else if (status === 'unsupported') {
           headerBtn.classList.remove('active');
-          if (headerLabel) headerLabel.textContent = 'Unsupported';
+          if (headerLabel) headerLabel.textContent = hd.labelUnsupported || 'Unsupported';
         } else {
           headerBtn.classList.remove('active');
-          if (headerLabel) headerLabel.textContent = 'Idle ○';
+          if (headerLabel) headerLabel.textContent = hd.labelIdle || 'Idle ○';
         }
       }
 
-      // 2. Update Hero Wake Card
+      // 2. Update Hero Wake Card (respecting locale strings via dataset)
       if (heroBadge) heroBadge.setAttribute('data-status', status);
       if (heroBtn) {
+        const fd = heroBtn.dataset;
         if (status === 'active') {
           heroBtn.classList.add('active');
-          if (heroStatusText) heroStatusText.textContent = 'ACTIVE ●';
-          if (heroBtnLabel) heroBtnLabel.textContent = 'Screen Awake is Active';
-          if (heroBtnSub) heroBtnSub.textContent = 'Display will stay on while this tab is open • Tap to release';
+          if (heroStatusText) heroStatusText.textContent = (fd.statusActive || 'ACTIVE ●').toUpperCase();
+          if (heroBtnLabel) heroBtnLabel.textContent = fd.titleActive || 'Screen Awake is Active';
+          if (heroBtnSub) heroBtnSub.textContent = fd.subActive || 'Display will stay on while this tab is open • Tap to release';
         } else if (status === 'requesting') {
-          if (heroStatusText) heroStatusText.textContent = 'CONNECTING...';
-          if (heroBtnLabel) heroBtnLabel.textContent = 'Activating Screen Wake...';
-          if (heroBtnSub) heroBtnSub.textContent = 'Requesting Screen Wake Lock API access';
+          if (heroStatusText) heroStatusText.textContent = (fd.statusRequesting || 'CONNECTING...').toUpperCase();
+          if (heroBtnLabel) heroBtnLabel.textContent = fd.titleRequesting || 'Activating Screen Wake...';
+          if (heroBtnSub) heroBtnSub.textContent = 'Screen Wake Lock API';
         } else if (status === 'unsupported') {
           heroBtn.classList.remove('active');
-          if (heroStatusText) heroStatusText.textContent = 'UNSUPPORTED';
-          if (heroBtnLabel) heroBtnLabel.textContent = 'Wake Lock Unsupported';
+          if (heroStatusText) heroStatusText.textContent = (fd.statusUnsupported || 'UNSUPPORTED').toUpperCase();
+          if (heroBtnLabel) heroBtnLabel.textContent = fd.titleUnsupported || 'Wake Lock Unsupported';
           if (heroBtnSub) heroBtnSub.textContent = 'Your browser does not support the Screen Wake Lock API.';
         } else {
           heroBtn.classList.remove('active');
-          if (heroStatusText) heroStatusText.textContent = 'IDLE ○';
-          if (heroBtnLabel) heroBtnLabel.textContent = 'Keep Screen Awake';
-          if (heroBtnSub) heroBtnSub.textContent = 'Prevents your screen from sleeping, dimming, or locking.';
+          if (heroStatusText) heroStatusText.textContent = (fd.statusIdle || 'IDLE ○').toUpperCase();
+          if (heroBtnLabel) heroBtnLabel.textContent = fd.titleIdle || 'Keep Screen Awake';
+          if (heroBtnSub) heroBtnSub.textContent = fd.subIdle || 'Prevents your screen from sleeping, dimming, or locking.';
         }
       }
     });

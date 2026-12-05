@@ -14,11 +14,11 @@ const currentYear = new Date().getFullYear();
 <footer class="app-footer">
   <div class="footer-inner">
     <div class="footer-links">
-      <a href="/keep-screen-on/">Keep Screen On</a>
+      <a href="/keep-screen-on/">{t('nav.keepScreenOn')}</a>
       <span class="sep">/</span>
       <a href="/prevent-screen-sleep/">Prevent Screen Sleep</a>
       <span class="sep">/</span>
-      <a href="/no-screen-off/">No Screen Off</a>
+      <a href="/no-screen-off/">{t('nav.noScreenOff')}</a>
       <span class="sep">/</span>
       <a href="/for/ai-agents/">For AI Agents</a>
       <span class="sep">/</span>
@@ -26,9 +26,9 @@ const currentYear = new Date().getFullYear();
       <span class="sep">/</span>
       <a href="/for/developers/">For Developers</a>
       <span class="sep">/</span>
-      <a href="/sounds/rain/">Rain Sounds</a>
+      <a href="/sounds/rain/">{t('nav.sounds')}</a>
       <span class="sep">/</span>
-      <a href="/focus/pomodoro/">Pomodoro</a>
+      <a href="/focus/pomodoro/">{t('nav.pomodoro')}</a>
       <span class="sep">/</span>
       <a href="/about/">{t('nav.about')}</a>
       <span class="sep">/</span>
@@ -41,9 +41,9 @@ const currentYear = new Date().getFullYear();
     <div class="footer-meta">
       <span>© {currentYear} NoSleep</span>
       <span class="sep">•</span>
-      <span>Crafted by <a href="https://twitter.com/athmatwt" target="_blank" rel="noopener noreferrer">@athmatwt</a></span>
+      <span>{t('footer.craftedBy')} <a href="https://twitter.com/athmatwt" target="_blank" rel="noopener noreferrer">@athmatwt</a></span>
       <span class="sep">•</span>
-      <span>100% Client-Side</span>
+      <span>{t('footer.clientSide')}</span>
     </div>
   </div>
 </footer>

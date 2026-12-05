@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { LOCALES, DEFAULT_LOCALE } from '../../src/i18n/ui';
 import { useTranslations, getLocaleFromUrl, getLocalizedPath } from '../../src/i18n/utils';
+import { LOCALIZED_FAQS, buildLocaleHomeSchema } from '../../src/i18n/faqs';
 
 describe('i18n Multi-Language Module', () => {
   it('supports all 7 required global locales', () => {
@@ -39,5 +40,18 @@ describe('i18n Multi-Language Module', () => {
     expect(getLocalizedPath('/es/', 'en')).toBe('/');
     expect(getLocalizedPath('/es/', 'de')).toBe('/de/');
     expect(getLocalizedPath('/sounds/rain/', 'fr')).toBe('/fr/');
+  });
+
+  it('provides localized FAQs and FAQPage schema across all 7 locales', () => {
+    for (const locale of Object.keys(LOCALES) as (keyof typeof LOCALES)[]) {
+      const faqs = LOCALIZED_FAQS[locale];
+      expect(faqs.length).toBeGreaterThanOrEqual(4);
+      const schema = buildLocaleHomeSchema(locale);
+      const faqNode = schema['@graph'].find((n) => n['@type'] === 'FAQPage') as {
+        mainEntity: unknown[];
+      };
+      expect(faqNode).toBeTruthy();
+      expect(faqNode.mainEntity.length).toBe(faqs.length);
+    }
   });
 });

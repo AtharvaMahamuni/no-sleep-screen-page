@@ -73,12 +73,15 @@ html.is-fullscreen body::-webkit-scrollbar {
 :fullscreen .quick-answers-section,
 :fullscreen .app-footer,
 :fullscreen .article-content-container,
+:fullscreen .content-container,
 html:fullscreen .quick-answers-section,
 html:fullscreen .app-footer,
 html:fullscreen .article-content-container,
+html:fullscreen .content-container,
 html.is-fullscreen .quick-answers-section,
 html.is-fullscreen .app-footer,
-html.is-fullscreen .article-content-container {
+html.is-fullscreen .article-content-container,
+html.is-fullscreen .content-container {
   display: none !important;
 }
 

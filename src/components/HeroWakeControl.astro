@@ -23,6 +23,16 @@ const t = useTranslations(locale);
       id="hero-wakelock-toggle-btn"
       class="hero-wake-button"
       aria-label="Toggle Screen Wake Lock"
+      data-status-idle={t('wakelock.shortIdle')}
+      data-status-requesting={t('wakelock.requesting')}
+      data-status-active={t('wakelock.shortActive')}
+      data-status-unsupported={t('wakelock.unsupported')}
+      data-title-idle={t('wakelock.heroIdle')}
+      data-title-requesting={t('wakelock.requesting')}
+      data-title-active={t('wakelock.heroActive')}
+      data-title-unsupported={t('wakelock.unsupported')}
+      data-sub-idle={t('wakelock.heroDescIdle')}
+      data-sub-active={t('wakelock.heroDescActive')}
     >
       <div class="hero-button-icon-wrapper">
         <!-- Sun Icon (Idle) -->

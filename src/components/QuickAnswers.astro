@@ -1,6 +1,7 @@
 ---
 import type { SupportedLocale } from '../i18n/ui';
 import { useTranslations } from '../i18n/utils';
+import { LOCALIZED_FAQS } from '../i18n/faqs';
 
 interface Props {
   locale: SupportedLocale;
@@ -8,48 +9,14 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
-
-const faqs = [
-  {
-    q: 'How does NoSleep prevent my screen from turning off or locking?',
-    a: 'NoSleep uses the W3C Screen Wake Lock API supported natively in modern web browsers. When enabled, it informs your operating system that the active browser tab requires the display to remain active, preventing lock screens, dimming, and sleep without needing administrative privileges or native software downloads. Learn more in our comprehensive guide to <a href="/prevent-screen-sleep/">prevent screen sleep</a> across all devices.'
-  },
-  {
-    q: 'Can I keep my screen on for a corporate work laptop without administrator rights?',
-    a: 'Yes. Enterprise IT departments often lock down system timeout settings and block executable files like Caffeine or Amphetamine. NoSleep runs 100% inside your standard browser (Chrome, Edge, Safari, Firefox), enabling a safe "no screen off" session with zero admin privileges required. See our dedicated guide for <a href="/for/work-laptops/">corporate work laptops</a>.'
-  },
-  {
-    q: 'What is the difference between a "no screen off" browser tool and changing OS settings?',
-    a: 'Changing system display timeouts permanently leaves your computer awake even after you leave your desk, creating security vulnerabilities and battery drain. NoSleep only keeps your display active while this browser tab remains frontmost, automatically restoring your normal system sleep timeout when closed. You can safely <a href="/keep-screen-on/">keep your screen on</a> or use our <a href="/no-screen-off/">no screen off tool</a> on demand.'
-  },
-  {
-    q: 'Does screen wake lock work when I minimize or switch to another application?',
-    a: 'Per official browser security and battery protection specifications, the Screen Wake Lock API automatically suspends when a tab is minimized or hidden. However, NoSleep immediately and automatically re-acquires the wake lock as soon as the tab becomes visible again.'
-  },
-  {
-    q: 'Is NoSleep private and account-free?',
-    a: 'Yes. NoSleep requires no user accounts, sets no third-party tracking cookies, and runs 100% in your browser. All ambient sound synthesis, timers, and custom presets stay stored exclusively in your local browser storage.'
-  },
-  {
-    q: 'Why use NoSleep instead of YouTube 10-hour black screen videos?',
-    a: 'YouTube video streams consume excessive internet bandwidth (hundreds of megabytes), drain battery power through continuous video decoding, and frequently interrupt deep focus with loud video advertisements. NoSleep uses lightweight Canvas rendering and in-memory Web Audio synthesis, consuming over 95% less CPU and zero video bandwidth.'
-  },
-  {
-    q: 'How do I keep my computer awake while running AI agents like Claude Code, Cursor, or long terminal scripts?',
-    a: 'When your screen sleeps, macOS and Windows suspend background threads and drop WebSocket connections, causing autonomous coding agents (Claude Code, Cursor, Devin) or local LLMs (Ollama) to terminate. Leaving NoSleep active in a browser tab prevents the OS from entering sleep or App Nap. Explore our specialized solutions for <a href="/for/ai-agents/">autonomous AI agents</a> and <a href="/for/developers/">developer workstations</a>.'
-  },
-  {
-    q: 'Can I use NoSleep offline?',
-    a: 'Yes. NoSleep is built as a Progressive Web App (PWA) with a static service worker cache. Once loaded, the core shell, timer engine, and procedural sound generators work completely offline with zero active internet connection.'
-  }
-];
+const faqs = LOCALIZED_FAQS[locale] ?? LOCALIZED_FAQS.en;
 ---
 
 <section class="quick-answers-section" aria-labelledby="faq-heading">
   <div class="faq-container">
     <div class="faq-header">
       <h2 id="faq-heading" class="faq-title">{t('seo.quickAnswers')}</h2>
-      <p class="faq-subtitle">Clear, factual information regarding browser screen wake locks and ambient focus.</p>
+      <p class="faq-subtitle">{t('seo.faqSubtitle')}</p>
     </div>
 
     <div class="faq-list">
@@ -57,10 +24,10 @@ const faqs = [
         <details class="faq-item glass-surface" open={index === 0}>
           <summary class="faq-question">
             <span>{item.q}</span>
-            <span class="faq-icon">+</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
           </summary>
           <div class="faq-answer">
-            <p set:html={item.a}></p>
+            <p set:html={item.aHtml}></p>
           </div>
         </details>
       ))}
