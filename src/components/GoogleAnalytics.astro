@@ -29,13 +29,24 @@ const gtmContainerId = (Astro.props.gtmId || import.meta.env.PUBLIC_GTM_ID || 'G
   }
 </script>
 
-<!-- Google Tag Manager Container (GTM-K56MBWRB) -->
+<!-- Google Tag Manager Container (GTM-K56MBWRB) deferred until window load/idle to protect FCP/TBT -->
 <script is:inline define:vars={{ gtmContainerId }}>
   if (gtmContainerId) {
-    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer',gtmContainerId);
+    var loadGtm = function() {
+      if (window.__nsGtmLoaded) return;
+      window.__nsGtmLoaded = true;
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer',gtmContainerId);
+    };
+    window.addEventListener('load', function() {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(loadGtm, { timeout: 1500 });
+      } else {
+        setTimeout(loadGtm, 800);
+      }
+    }, { once: true });
   }
 </script>

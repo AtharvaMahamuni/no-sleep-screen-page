@@ -9,7 +9,8 @@ import { ParticleUniverseScene } from '../engines/visual/scenes/ParticleUniverse
 import { OrbitalAtomsScene } from '../engines/visual/scenes/OrbitalAtoms';
 import { AudioEngine } from '../engines/audio/AudioEngine';
 import { PreferencesEngine } from '../engines/preferences/PreferencesEngine';
-import { trackEvent } from '../engines/analytics';
+import { trackEvent, trackWakeLockStatus } from '../engines/analytics';
+import type { WakeLockStatus } from '../types';
 
 export class NoSleepApp {
   private wakeLock = new WakeLockManager();
@@ -17,6 +18,8 @@ export class NoSleepApp {
   private prefs = new PreferencesEngine();
   private audio = new AudioEngine();
   private sceneManager: SceneManager | null = null;
+  private lastWakeLockSource: string = 'unknown';
+  private prevWakeLockStatus: WakeLockStatus = 'idle';
 
   constructor() {}
 
@@ -41,7 +44,7 @@ export class NoSleepApp {
     this.prefs.applyTheme(this.prefs.getPreferences().theme);
 
     const activePreset = this.prefs.getActivePreset();
-    this.applyPreset(activePreset);
+    this.applyPreset(activePreset, true);
 
     // 3. Setup UI bindings
     this.bindWakeLockUI();
@@ -63,9 +66,9 @@ export class NoSleepApp {
     }
   }
 
-  private applyPreset(preset: any): void {
+  private applyPreset(preset: any, deferAnimation: boolean = false): void {
     if (this.sceneManager && preset.sceneId) {
-      this.sceneManager.switchScene(preset.sceneId);
+      this.sceneManager.switchScene(preset.sceneId, deferAnimation);
     }
     if (preset.sounds) {
       this.audio.applyPresetSounds(preset.sounds);
@@ -88,12 +91,13 @@ export class NoSleepApp {
     const heroBtnLabel = document.getElementById('hero-btn-label');
     const heroBtnSub = document.getElementById('hero-btn-sub');
 
-    const toggle = () => {
+    const toggle = (source: string) => {
+      this.lastWakeLockSource = source;
       this.wakeLock.toggle();
     };
 
-    headerBtn?.addEventListener('click', toggle);
-    heroBtn?.addEventListener('click', toggle);
+    headerBtn?.addEventListener('click', () => toggle('header_pill'));
+    heroBtn?.addEventListener('click', () => toggle('hero_button'));
 
     // Keyboard shortcut: Space or W key
     window.addEventListener('keydown', (e: KeyboardEvent) => {
@@ -103,15 +107,16 @@ export class NoSleepApp {
 
       if (e.code === 'Space' && (target === document.body || target === document.documentElement || target.id === 'ambient-canvas')) {
         e.preventDefault();
-        toggle();
+        toggle('keyboard');
       } else if ((e.key === 'w' || e.key === 'W') && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
-        toggle();
+        toggle('keyboard');
       }
     });
 
     this.wakeLock.onStatusChange(status => {
-      trackEvent('wake_lock_status', { status });
+      trackWakeLockStatus(status, this.prevWakeLockStatus, this.lastWakeLockSource);
+      this.prevWakeLockStatus = status;
 
       // 1. Update Header Pill (respecting locale strings via dataset)
       if (headerBadge) headerBadge.setAttribute('data-status', status);
@@ -305,6 +310,7 @@ export class NoSleepApp {
       const state = this.timer.getState();
       if (!state.isRunning && state.mode === 'pomodoro') {
         // Automatically ensure screen stays awake during focus sprints
+        this.lastWakeLockSource = 'pomodoro_auto';
         this.wakeLock.acquire();
         trackEvent('pomodoro_start', { duration: state.totalSeconds / 60, cycle: state.cycle });
       }

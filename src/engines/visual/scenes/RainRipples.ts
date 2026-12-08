@@ -31,17 +31,27 @@ export class RainRipplesScene implements IScene {
   private pointerX: number = -9999;
   private pointerY: number = -9999;
   private pointerSpawnCooldown: number = 0;
+  private mistGradient: CanvasGradient | null = null;
 
-  public init(_ctx: CanvasRenderingContext2D, width: number, height: number): void {
+  public init(ctx: CanvasRenderingContext2D, width: number, height: number): void {
     this.width = width;
     this.height = height;
+    this.updateMistGradient(ctx);
     this.spawnRain();
   }
 
-  public resize(width: number, height: number): void {
+  public resize(width: number, height: number, _dpr?: number): void {
     this.width = width;
     this.height = height;
+    this.mistGradient = null;
     this.spawnRain();
+  }
+
+  private updateMistGradient(ctx: CanvasRenderingContext2D): void {
+    const grad = ctx.createLinearGradient(0, this.height - 80, 0, this.height);
+    grad.addColorStop(0, 'rgba(245, 78, 0, 0)');
+    grad.addColorStop(1, 'rgba(245, 78, 0, 0.06)');
+    this.mistGradient = grad;
   }
 
   public onPointerMove(x: number, y: number): void {
@@ -92,52 +102,49 @@ export class RainRipplesScene implements IScene {
       }
     }
 
-    // 3. Render & update falling raindrops (3 parallax layers)
+    // 3. Update raindrops & batch strokes by parallax layer (3 GPU calls instead of 100+)
+    const byLayer: [RainDrop[], RainDrop[], RainDrop[]] = [[], [], []];
     for (const drop of this.drops) {
       drop.x += drop.slant * drop.speed * dt;
       drop.y += drop.speed * dt;
 
-      // When drop reaches surface (bottom 15% of viewport or random ground hits)
       const groundHitY = this.height - 20 - (1 - drop.layer * 0.4) * 40;
       if (drop.y >= groundHitY) {
         if (Math.random() < (drop.layer === 2 ? 0.85 : 0.35)) {
           this.addRipple(drop.x, groundHitY + Math.random() * 15, 12 + drop.layer * 12);
         }
-        // Respawn above screen
         drop.y = -drop.length - Math.random() * 50;
         drop.x = Math.random() * (this.width + 100) - 50;
       }
+      byLayer[drop.layer]?.push(drop);
+    }
 
-      // Draw raindrop streak
-      const startX = drop.x;
-      const startY = drop.y;
-      const endX = drop.x - drop.slant * drop.length;
-      const endY = drop.y - drop.length;
-
+    const layerStyles = [
+      { stroke: 'rgba(245, 120, 50, 0.14)', width: 0.8 },
+      { stroke: 'rgba(245, 90, 20, 0.33)', width: 1.1 },
+      { stroke: 'rgba(245, 78, 0, 0.78)', width: 1.6 },
+    ];
+    for (let layerIdx = 0; layerIdx < 3; layerIdx++) {
+      const group = byLayer[layerIdx];
+      if (!group.length) continue;
       ctx.beginPath();
-      ctx.moveTo(startX, startY);
-      ctx.lineTo(endX, endY);
-
-      // Colors: far layer softer amber, near layer crisp cursor orange
-      if (drop.layer === 0) {
-        ctx.strokeStyle = `rgba(245, 120, 50, ${drop.alpha * 0.35})`;
-        ctx.lineWidth = 0.8;
-      } else if (drop.layer === 1) {
-        ctx.strokeStyle = `rgba(245, 90, 20, ${drop.alpha * 0.6})`;
-        ctx.lineWidth = 1.1;
-      } else {
-        ctx.strokeStyle = `rgba(245, 78, 0, ${drop.alpha})`;
-        ctx.lineWidth = 1.6;
+      for (const drop of group) {
+        ctx.moveTo(drop.x, drop.y);
+        ctx.lineTo(drop.x - drop.slant * drop.length, drop.y - drop.length);
       }
+      ctx.strokeStyle = layerStyles[layerIdx].stroke;
+      ctx.lineWidth = layerStyles[layerIdx].width;
       ctx.stroke();
     }
 
-    // 4. Subtle ambient mist glow at bottom
-    const mistGradient = ctx.createLinearGradient(0, this.height - 80, 0, this.height);
-    mistGradient.addColorStop(0, 'rgba(245, 78, 0, 0)');
-    mistGradient.addColorStop(1, 'rgba(245, 78, 0, 0.06)');
-    ctx.fillStyle = mistGradient;
-    ctx.fillRect(0, this.height - 80, this.width, 80);
+    // 4. Cached subtle ambient mist glow at bottom
+    if (!this.mistGradient) {
+      this.updateMistGradient(ctx);
+    }
+    if (this.mistGradient) {
+      ctx.fillStyle = this.mistGradient;
+      ctx.fillRect(0, this.height - 80, this.width, 80);
+    }
 
     ctx.restore();
   }

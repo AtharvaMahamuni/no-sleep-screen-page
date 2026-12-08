@@ -22,6 +22,8 @@ export class SceneManager {
   private width: number = 0;
   private height: number = 0;
   private dpr: number = 1;
+  private prefersReducedMotion: boolean = false;
+  private startTimerId: number | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -30,6 +32,11 @@ export class SceneManager {
       throw new Error('[NoSleep] Unable to get Canvas 2D context');
     }
     this.ctx = context;
+
+    this.prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     this.handleResize = this.handleResize.bind(this);
     this.loop = this.loop.bind(this);
@@ -40,19 +47,15 @@ export class SceneManager {
     document.addEventListener('visibilitychange', this.handleVisibility);
     this.canvas.addEventListener('pointermove', this.handlePointer, { passive: true });
 
-    // Schedule resize in animation frame to prevent synchronous forced reflow during boot
-    if (typeof requestAnimationFrame !== 'undefined') {
-      requestAnimationFrame(this.handleResize);
-    } else {
-      this.handleResize();
-    }
+    // Read dimensions once synchronously in constructor only after ensuring non-blocking layout
+    this.handleResize();
   }
 
   public registerScene(id: string, factory: () => IScene): void {
     this.scenes.set(id, factory);
   }
 
-  public switchScene(id: string): void {
+  public switchScene(id: string, deferAnimation: boolean = false): void {
     if (this.currentScene?.id === id) return;
 
     if (this.currentScene) {
@@ -70,9 +73,34 @@ export class SceneManager {
     scene.init(this.ctx, this.width, this.height, this.dpr);
     this.currentScene = scene;
 
-    if (!this.animFrameId && !this.isSuspended) {
-      this.lastTime = performance.now();
-      this.animFrameId = requestAnimationFrame(this.loop);
+    // Render single crisp initial frame immediately
+    this.ctx.clearRect(0, 0, this.width, this.height);
+    this.currentScene.render(this.ctx, 16);
+
+    if (this.prefersReducedMotion || this.isSuspended) {
+      return;
+    }
+
+    if (!this.animFrameId) {
+      if (deferAnimation && typeof window !== 'undefined') {
+        if (this.startTimerId !== null) window.clearTimeout(this.startTimerId);
+        // Yield initial paint & layout completely before starting continuous 60fps loop
+        const startLoop = () => {
+          this.startTimerId = null;
+          if (!this.isSuspended && !this.animFrameId) {
+            this.lastTime = performance.now();
+            this.animFrameId = requestAnimationFrame(this.loop);
+          }
+        };
+        if (typeof requestIdleCallback === 'function') {
+          requestIdleCallback(startLoop, { timeout: 900 });
+        } else {
+          this.startTimerId = globalThis.setTimeout(startLoop, 600) as unknown as number;
+        }
+      } else {
+        this.lastTime = performance.now();
+        this.animFrameId = requestAnimationFrame(this.loop);
+      }
     }
   }
 
@@ -90,6 +118,10 @@ export class SceneManager {
 
   public stop(): void {
     this.isSuspended = true;
+    if (this.startTimerId !== null && typeof window !== 'undefined') {
+      window.clearTimeout(this.startTimerId);
+      this.startTimerId = null;
+    }
     if (this.animFrameId) {
       cancelAnimationFrame(this.animFrameId);
       this.animFrameId = null;

@@ -20,8 +20,22 @@ html {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
+  text-rendering: optimizeSpeed;
   height: 100%;
+}
+
+/* Defer layout and paint of below-the-fold sections for faster initial FCP/LCP & CJK layout */
+.quick-answers-section,
+.content-landmark,
+.content-container,
+.article-content-container {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
+.app-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
 }
 
 body {

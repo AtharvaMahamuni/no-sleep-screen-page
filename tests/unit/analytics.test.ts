@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { trackEvent } from '../../src/engines/analytics';
+import { trackEvent, trackWakeLockStatus } from '../../src/engines/analytics';
 
 describe('Analytics Engine', () => {
   beforeEach(() => {
@@ -33,5 +33,22 @@ describe('Analytics Engine', () => {
     trackEvent('wake_lock_toggle', { status: 'active' });
 
     expect(mockGtag).not.toHaveBeenCalled();
+  });
+
+  it('emits wake_lock_activated only on fresh transition into active', () => {
+    const mockGtag = vi.fn();
+    (window as unknown as { gtag: typeof mockGtag }).gtag = mockGtag;
+
+    trackWakeLockStatus('active', 'idle', 'hero_button');
+    expect(mockGtag).toHaveBeenCalledWith('event', 'wake_lock_status', { status: 'active' });
+    expect(mockGtag).toHaveBeenCalledWith('event', 'wake_lock_activated', {
+      page_path: '/',
+      source: 'hero_button',
+    });
+
+    mockGtag.mockClear();
+    trackWakeLockStatus('active', 'active', 'visibility_restore');
+    expect(mockGtag).toHaveBeenCalledTimes(1);
+    expect(mockGtag).toHaveBeenCalledWith('event', 'wake_lock_status', { status: 'active' });
   });
 });
