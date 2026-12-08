@@ -1,4 +1,4 @@
-export type SupportedLocale = 'en' | 'es' | 'de' | 'fr' | 'pt' | 'ja' | 'zh';
+export type SupportedLocale = 'en' | 'es' | 'de' | 'fr' | 'pt' | 'ja' | 'zh' | 'ko';
 
 export const LOCALES: Record<SupportedLocale, { name: string; label: string; dir: 'ltr' | 'rtl' }> = {
   en: { name: 'English', label: 'EN', dir: 'ltr' },
@@ -8,6 +8,29 @@ export const LOCALES: Record<SupportedLocale, { name: string; label: string; dir
   pt: { name: 'Português', label: 'PT', dir: 'ltr' },
   ja: { name: '日本語', label: 'JA', dir: 'ltr' },
   zh: { name: '简体中文', label: 'ZH', dir: 'ltr' },
+  ko: { name: '한국어', label: 'KO', dir: 'ltr' },
+};
+
+export const HREFLANG_MAP: Record<SupportedLocale, string> = {
+  en: 'en',
+  es: 'es',
+  de: 'de',
+  fr: 'fr',
+  pt: 'pt',
+  ja: 'ja',
+  zh: 'zh-Hans',
+  ko: 'ko',
+};
+
+export const OG_LOCALE_MAP: Record<SupportedLocale, string> = {
+  en: 'en_US',
+  es: 'es_ES',
+  de: 'de_DE',
+  fr: 'fr_FR',
+  pt: 'pt_BR',
+  ja: 'ja_JP',
+  zh: 'zh_CN',
+  ko: 'ko_KR',
 };
 
 export const DEFAULT_LOCALE: SupportedLocale = 'en';
@@ -613,5 +636,91 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'seo.privacyAnswer': '无需注册登录，所有声音生成、唤醒锁与计时均在本地浏览器中运行。',
     'footer.clientSide': '100% 浏览器本地运行',
     'footer.craftedBy': '作者:',
+  },
+
+  ko: {
+    'site.title': 'NoSleep — 화면 꺼짐 방지 & 모니터 절전 해제 온라인 도구 (무설치)',
+    'site.tagline': '설치 없이 화면을 항상 켜 두고, 집중과 휴식을 돕는 차분한 웹 공간.',
+    'site.description': '소프트웨어 설치나 관리자 권한 없이 브라우저만으로 모니터 화면 꺼짐·절전 모드·자동 잠금을 방지하는 100% 무료 웹 도구입니다. 빗소리, 백색소음, 뽀모도로 타이머 지원.',
+    'nav.focus': '집중',
+    'nav.keepScreenOn': '화면 켜짐 유지',
+    'nav.noScreenOff': '화면 꺼짐 방지',
+    'nav.unwind': '휴식',
+    'nav.explore': '탐색',
+    'nav.sounds': '사운드',
+    'nav.pomodoro': '뽀모도로',
+    'nav.breathing': '호흡',
+    'nav.about': '소개',
+    'nav.privacy': '개인정보',
+    'nav.terms': '이용약관',
+    'nav.credits': '크레딧',
+
+    'wakelock.idle': '화면 꺼짐 방지 켜기',
+    'wakelock.shortIdle': '대기 중 ○',
+    'wakelock.requesting': '활성화 중...',
+    'wakelock.active': '화면 항상 켜짐 활성',
+    'wakelock.shortActive': '켜짐 유지 ●',
+    'wakelock.released': '기본 절전으로 복원됨',
+    'wakelock.unsupported': '미지원 브라우저',
+    'wakelock.error': '활성화 오류',
+    'wakelock.heroIdle': '화면 꺼짐 방지 켜기',
+    'wakelock.heroActive': '화면 항상 켜짐 활성',
+    'wakelock.heroDescIdle': '설치 없이 화면이 꺼지거나 어두워지고 잠기는 것을 방지합니다.',
+    'wakelock.heroDescActive': '이 탭이 열려 있는 동안 화면이 꺼지지 않습니다 • 탭하여 해제',
+    'wakelock.tapToDeactivate': '탭하여 화면 유지 해제',
+    'wakelock.hotkeyHint': 'Space 또는 W 키로 빠르게 전환',
+
+    'mode.focus': '집중',
+    'mode.unwind': '휴식',
+    'mode.explore': '탐색',
+
+    'preset.rainy': '비 오는 밤',
+    'preset.deepFocus': '깊은 집중',
+    'preset.oceanCalm': '잔잔한 바다',
+    'preset.galaxy': '우주 은하',
+
+    'sound.rain': '부드러운 빗소리',
+    'sound.brownNoise': '브라운 노이즈',
+    'sound.ocean': '파도 소리',
+    'sound.forest': '숲속 새소리',
+    'sound.lofi': 'Lo-Fi 로즈',
+    'sound.mixer': '사운드 믹서',
+    'sound.master': '전체 볼륨',
+    'sound.play': '사운드 재생',
+    'sound.pause': '일시정지',
+
+    'controls.atmosphere': '배경 분위기',
+    'controls.playSounds': '사운드 켜기',
+    'controls.pauseSounds': '일시정지',
+    'controls.mixer': '믹서',
+    'controls.timerLabel': '집중 타이머',
+    'controls.timerModes': '모드',
+
+    'timer.start': '시작',
+    'timer.pause': '일시정지',
+    'timer.reset': '초기화',
+    'timer.pomodoro': '뽀모도로 (25분)',
+    'timer.shortBreak': '짧은 휴식 (5분)',
+    'timer.sleep': '절전 타이머',
+
+    'ui.fullscreen': '전체 화면',
+    'ui.pip': '미니 창 (PiP)',
+    'ui.settings': '설정',
+    'ui.share': '공유하기',
+    'ui.shared': '링크가 복사되었습니다!',
+    'ui.theme': '테마',
+    'ui.light': '라이트',
+    'ui.dark': '다크',
+    'ui.system': '시스템 설정',
+    'ui.lowPower': '저전력 모드',
+
+    'seo.quickAnswers': '자주 묻는 질문',
+    'seo.faqSubtitle': '브라우저 Screen Wake Lock API 및 화면 절전 방지에 대한 핵심 안내.',
+    'seo.whatIs': 'NoSleep은 무엇인가요?',
+    'seo.whatIsAnswer': 'NoSleep은 최신 브라우저의 Screen Wake Lock API를 사용해 프로그램 설치 없이 화면이 꺼지지 않도록 유지해 주는 무료 웹 유틸리티입니다.',
+    'seo.privacy': '100% 브라우저 로컬 실행',
+    'seo.privacyAnswer': '회원가입이나 프로그램 설치 없이 모든 화면 유지, 타이머, 사운드가 브라우저 내부에서 실행됩니다.',
+    'footer.clientSide': '100% 로컬 실행',
+    'footer.craftedBy': '제작:',
   },
 };

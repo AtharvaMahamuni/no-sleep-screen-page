@@ -6,6 +6,7 @@ describe('Analytics Engine', () => {
   beforeEach(() => {
     localStorage.clear();
     delete (window as unknown as { gtag?: unknown }).gtag;
+    Object.defineProperty(navigator, 'webdriver', { value: false, configurable: true });
   });
 
   it('safely no-ops when gtag is not defined', () => {
@@ -50,5 +51,26 @@ describe('Analytics Engine', () => {
     trackWakeLockStatus('active', 'active', 'visibility_restore');
     expect(mockGtag).toHaveBeenCalledTimes(1);
     expect(mockGtag).toHaveBeenCalledWith('event', 'wake_lock_status', { status: 'active' });
+  });
+
+  it('blocks tracking when ga_disable_local is enabled or webdriver is true', () => {
+    const mockGtag = vi.fn();
+    (window as unknown as { gtag: typeof mockGtag }).gtag = mockGtag;
+
+    localStorage.setItem('ga_disable_local', '1');
+    trackEvent('wake_lock_activated', { page_path: '/' });
+    expect(mockGtag).not.toHaveBeenCalled();
+
+    localStorage.removeItem('ga_disable_local');
+    const prevDescriptor = Object.getOwnPropertyDescriptor(navigator, 'webdriver');
+    Object.defineProperty(navigator, 'webdriver', { value: true, configurable: true });
+    trackEvent('wake_lock_activated', { page_path: '/' });
+    expect(mockGtag).not.toHaveBeenCalled();
+
+    if (prevDescriptor) {
+      Object.defineProperty(navigator, 'webdriver', prevDescriptor);
+    } else {
+      Object.defineProperty(navigator, 'webdriver', { value: false, configurable: true });
+    }
   });
 });

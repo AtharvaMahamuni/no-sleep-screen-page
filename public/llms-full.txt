@@ -29,8 +29,8 @@ NoSleep uses `navigator.wakeLock.request('screen')`.
 - LocalStorage schema version 1 for user themes, master volumes, and custom presets.
 
 ### 5. Multi-Language Support (i18n)
-- 7 Fully Localized Static Languages: English (en), Spanish (es), German (de), French (fr), Portuguese (pt), Japanese (ja), Simplified Chinese (zh).
-- Reciprocal hreflang tags on all routes with x-default pointing to root.
+- 8 Fully Localized Static Languages: English (en), Spanish (es), German (de), French (fr), Portuguese (pt), Japanese (ja), Simplified Chinese (zh / zh-Hans), Korean (ko).
+- Reciprocal hreflang tags on all localized routes with x-default pointing to root.
 
 ### 6. Specialized Workflows & Solution Routes
 - [Prevent Screen Sleep](https://nosleeppage.com/prevent-screen-sleep/): Zero-install utility to prevent display dimming, screensavers, and sleep mode on Windows 11, macOS, and mobile devices.

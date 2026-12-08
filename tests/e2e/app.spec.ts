@@ -114,10 +114,35 @@ test.describe('NoSleep Core Application', () => {
   });
 
   test('passes axe-core accessibility audit with strict color-contrast check', async ({ page }) => {
-    for (const path of ['/', '/keep-screen-on/', '/prevent-screen-sleep/', '/pt/', '/zh/']) {
+    for (const path of ['/', '/keep-screen-on/', '/prevent-screen-sleep/', '/pt/', '/zh/', '/ko/']) {
       await page.goto(path);
       const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
       expect(accessibilityScanResults.violations).toEqual([]);
     }
+  });
+
+  test('local E2E session makes zero Google Analytics or GTM network requests', async ({ page }) => {
+    const analyticsRequests: string[] = [];
+    page.on('request', (req) => {
+      if (/googletagmanager\.com|google-analytics\.com/.test(req.url())) {
+        analyticsRequests.push(req.url());
+      }
+    });
+
+    await page.goto('/');
+    await page.waitForTimeout(300);
+
+    const telemetryState = await page.evaluate(() => ({
+      hasDataLayer: 'dataLayer' in window,
+      hasGtag: 'gtag' in window,
+      hasScript: !!document.querySelector('script[src*="googletagmanager"]'),
+    }));
+
+    expect(telemetryState).toEqual({
+      hasDataLayer: false,
+      hasGtag: false,
+      hasScript: false,
+    });
+    expect(analyticsRequests).toEqual([]);
   });
 });

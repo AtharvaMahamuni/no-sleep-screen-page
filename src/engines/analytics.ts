@@ -6,8 +6,10 @@ import type { WakeLockStatus } from '../types';
  */
 export function trackEvent(name: string, params?: Record<string, unknown>): void {
   if (typeof window === 'undefined') return;
+  if (typeof navigator !== 'undefined' && navigator.webdriver === true) return;
 
   try {
+    if (localStorage.getItem('ga_disable_local') === '1') return;
     const prefs = localStorage.getItem('nosleep_prefs_v1');
     if (prefs && JSON.parse(prefs).analyticsOptOut) {
       return;

@@ -15,55 +15,61 @@ export function buildLocaleHomeSchema(locale: SupportedLocale) {
   const t = useTranslations(locale);
   const path = locale === 'en' ? '/' : `/${locale}/`;
   const canonicalUrl = `https://nosleeppage.com${path}`;
-  const langTag = locale === 'en' ? 'en-US' : locale;
+  const langTag = locale === 'en' ? 'en-US' : locale === 'zh' ? 'zh-Hans' : locale;
   const faqs = LOCALIZED_FAQS[locale] ?? LOCALIZED_FAQS.en;
+
+  const graph: Record<string, unknown>[] = [
+    {
+      '@type': 'WebSite',
+      '@id': `${canonicalUrl}#website`,
+      'url': canonicalUrl,
+      'name': locale === 'en' ? 'NoSleep' : `NoSleep ${LOCALES[locale].name}`,
+      'description': t('site.description'),
+      'inLanguage': langTag,
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${canonicalUrl}#webapp`,
+      'url': canonicalUrl,
+      'name': t('site.title'),
+      'description': t('site.description'),
+      'applicationCategory': 'UtilitiesApplication',
+      'operatingSystem': 'All',
+      'browserRequirements': 'Requires JavaScript and Screen Wake Lock API support',
+      'inLanguage': langTag,
+      'offers': {
+        '@type': 'Offer',
+        'price': '0',
+        'priceCurrency': 'USD',
+      },
+      'author': {
+        '@type': 'Person',
+        'name': 'Atharva Mahamuni',
+        'url': 'https://twitter.com/athmatwt',
+      },
+    },
+  ];
+
+  // Keep existing FAQPage on previously published locales; omit on newly added locales per SEO quality gates
+  if (locale !== 'ko') {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${canonicalUrl}#faq`,
+      'inLanguage': langTag,
+      'mainEntity': faqs.map((item) => ({
+        '@type': 'Question',
+        'name': item.q,
+        'acceptedAnswer': {
+          '@type': 'Answer',
+          'text': stripHtml(item.aHtml),
+        },
+      })),
+    });
+  }
 
   return {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebSite',
-        '@id': `${canonicalUrl}#website`,
-        'url': canonicalUrl,
-        'name': locale === 'en' ? 'NoSleep' : `NoSleep ${LOCALES[locale].name}`,
-        'description': t('site.description'),
-        'inLanguage': langTag,
-      },
-      {
-        '@type': 'WebApplication',
-        '@id': `${canonicalUrl}#webapp`,
-        'url': canonicalUrl,
-        'name': t('site.title'),
-        'description': t('site.description'),
-        'applicationCategory': 'UtilitiesApplication',
-        'operatingSystem': 'All',
-        'browserRequirements': 'Requires JavaScript and Screen Wake Lock API support',
-        'inLanguage': langTag,
-        'offers': {
-          '@type': 'Offer',
-          'price': '0',
-          'priceCurrency': 'USD',
-        },
-        'author': {
-          '@type': 'Person',
-          'name': 'Atharva Mahamuni',
-          'url': 'https://twitter.com/athmatwt',
-        },
-      },
-      {
-        '@type': 'FAQPage',
-        '@id': `${canonicalUrl}#faq`,
-        'inLanguage': langTag,
-        'mainEntity': faqs.map((item) => ({
-          '@type': 'Question',
-          'name': item.q,
-          'acceptedAnswer': {
-            '@type': 'Answer',
-            'text': stripHtml(item.aHtml),
-          },
-        })),
-      },
-    ],
+    '@graph': graph,
   };
 }
 
@@ -266,6 +272,39 @@ export const LOCALIZED_FAQS: Record<SupportedLocale, FaqEntry[]> = {
       q: 'AIエージェント実行中やオフラインでも利用できますか？',
       aHtml:
         'はい。PWA対応によりオフラインで動作し、<a href="/for/ai-agents/">AIエージェント・長時間ビルド時のスリープ防止</a>や<a href="/focus/pomodoro/">ポモドーロタイマー</a>にも最適です。',
+    },
+  ],
+
+  ko: [
+    {
+      q: '프로그램을 설치하지 않고도 모니터 화면 꺼짐을 막을 수 있나요?',
+      aHtml:
+        '네. NoSleep은 최신 브라우저(Chrome, Edge, Safari, Firefox)에 내장된 <strong>W3C Screen Wake Lock API</strong>를 사용합니다. 화면 중앙의 <em>화면 꺼짐 방지 켜기</em>를 누르면 exe·dmg 설치나 관리자 권한 없이도 Windows, Mac, iPad, 스마트폰 디스플레이가 꺼지지 않고 유지됩니다. <a href="/keep-screen-on/">Keep Screen On 상세 안내</a>도 확인해 보세요.',
+    },
+    {
+      q: '보안 정책이 걸린 회사 업무용 노트북에서도 작동하나요?',
+      aHtml:
+        '작동합니다. 사내 그룹 정책(GPO/MDM) 때문에 전원 설정을 바꿀 수 없거나 마우스 지글러·Caffeine 설치가 차단된 환경에서도 브라우저 샌드박스 내부에서만 실행되므로 안전하게 화면 잠금을 예방할 수 있습니다. <a href="/for/work-laptops/">업무용 노트북 가이드</a>에서 자세히 다룹니다.',
+    },
+    {
+      q: '유튜브 10시간 검은 화면 영상 대신 NoSleep을 써야 하는 이유는 무엇인가요?',
+      aHtml:
+        '10시간 동영상을 재생하면 수백 MB~수 GB의 네트워크 데이터와 GPU 디코딩 전력을 계속 소모하고, 중간 광고 소리로 집중력이 깨집니다. NoSleep은 가벼운 Canvas 2D와 브라우저 내 오디오 합성만 사용해 CPU·배터리 소모를 95% 이상 줄여 줍니다.',
+    },
+    {
+      q: '창을 최소화하거나 다른 화면으로 전환해도 화면 유지가 계속되나요?',
+      aHtml:
+        'W3C 브라우저 보안 및 배터리 보호 표준에 따라, 탭이 완전히 가려지거나 최소화되면 Wake Lock은 잠시 일시중지됩니다. 하지만 분할 화면이나 보조 모니터로 이 탭이 다시 보이기 시작하면 즉시 자동으로 화면 켜짐 상태를 다시 확보합니다. <a href="/prevent-screen-sleep/">절전 동작 원리 보기</a>.',
+    },
+    {
+      q: 'Claude Code, Cursor 같은 AI 에이전트나 긴 터미널 빌드 중에도 도움이 되나요?',
+      aHtml:
+        '네. macOS App Nap이나 Windows 모던 스탠바이로 디스플레이가 잠들면 백그라운드 WebSocket 연결이나 빌드 스레드가 멈출 수 있습니다. NoSleep 탭을 한쪽에 켜 두면 OS 절전을 막아 안정적으로 작업을 마칠 수 있습니다. <a href="/for/ai-agents/">AI 에이전트 가이드</a>를 참고하세요.',
+    },
+    {
+      q: '오프라인이나 뽀모도로 공부 타이머로도 활용할 수 있나요?',
+      aHtml:
+        '물론입니다. PWA 오프라인 캐시를 지원하므로 한 번 로드하면 인터넷 없이도 빗소리·브라운 노이즈와 <a href="/focus/pomodoro/">4-7-8 호흡 뽀모도로 타이머</a>를 무료·무계정으로 사용할 수 있습니다.',
     },
   ],
 };

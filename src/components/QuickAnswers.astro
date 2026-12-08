@@ -2,6 +2,7 @@
 import type { SupportedLocale } from '../i18n/ui';
 import { useTranslations } from '../i18n/utils';
 import { LOCALIZED_FAQS } from '../i18n/faqs';
+import { LOCALIZED_LANDING } from '../i18n/landingContent';
 
 interface Props {
   locale: SupportedLocale;
@@ -10,28 +11,82 @@ interface Props {
 const { locale } = Astro.props;
 const t = useTranslations(locale);
 const faqs = LOCALIZED_FAQS[locale] ?? LOCALIZED_FAQS.en;
+const landing = LOCALIZED_LANDING[locale] ?? LOCALIZED_LANDING.en;
 ---
 
-<section class="quick-answers-section" aria-labelledby="faq-heading">
+<section class="quick-answers-section" aria-labelledby="guide-heading">
   <div class="faq-container">
-    <div class="faq-header">
-      <h2 id="faq-heading" class="faq-title">{t('seo.quickAnswers')}</h2>
-      <p class="faq-subtitle">{t('seo.faqSubtitle')}</p>
+    <!-- Primary Semantic H1 & GEO Direct Answer -->
+    <header class="guide-hero">
+      <h1 id="guide-heading" class="guide-h1">{landing.h1}</h1>
+      <p class="guide-lead">{landing.lead}</p>
+    </header>
+
+    <div class="geo-highlight-card">
+      <span class="geo-badge">{landing.directAnswerBadge}</span>
+      <p class="geo-fact" set:html={landing.directAnswerHtml}></p>
     </div>
 
-    <div class="faq-list">
-      {faqs.map((item, index) => (
-        <details class="faq-item glass-surface" open={index === 0}>
-          <summary class="faq-question">
-            <span>{item.q}</span>
-            <span class="faq-icon" aria-hidden="true">+</span>
-          </summary>
-          <div class="faq-answer">
-            <p set:html={item.aHtml}></p>
+    <!-- Localized Use-Case Depth Grid -->
+    <section class="depth-block" aria-labelledby="usecases-heading">
+      <h2 id="usecases-heading" class="section-heading">{landing.useCasesTitle}</h2>
+      <div class="usecases-grid">
+        {landing.useCases.map((card) => (
+          <div class="usecase-card">
+            <h3>{card.title}</h3>
+            <p set:html={card.bodyHtml}></p>
           </div>
-        </details>
-      ))}
-    </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Localized Method Comparison Table -->
+    <section class="depth-block" aria-labelledby="comparison-heading">
+      <h2 id="comparison-heading" class="section-heading">{landing.comparisonTitle}</h2>
+      <div class="comparison-table-wrapper">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              {landing.comparisonHeaders.map((hdr) => (
+                <th>{hdr}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {landing.comparisonRows.map((row) => (
+              <tr>
+                <td><strong>{row.method}</strong></td>
+                <td>{row.adminRights}</td>
+                <td>{row.cpuBattery}</td>
+                <td>{row.privacy}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Localized Search-Intent Q&A -->
+    <section class="depth-block" aria-labelledby="faq-heading">
+      <div class="faq-header">
+        <h2 id="faq-heading" class="faq-title">{t('seo.quickAnswers')}</h2>
+        <p class="faq-subtitle">{t('seo.faqSubtitle')}</p>
+      </div>
+
+      <div class="faq-list">
+        {faqs.map((item, index) => (
+          <details class="faq-item glass-surface" open={index === 0}>
+            <summary class="faq-question">
+              <span>{item.q}</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-answer">
+              <p set:html={item.aHtml}></p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
   </div>
 </section>
 
@@ -39,17 +94,142 @@ const faqs = LOCALIZED_FAQS[locale] ?? LOCALIZED_FAQS.en;
   .quick-answers-section {
     position: relative;
     z-index: 10;
-    padding: var(--space-12) var(--space-4);
+    padding: var(--space-12) var(--space-4) var(--space-16);
     background: var(--color-canvas);
     border-top: 1px solid var(--color-hairline);
   }
 
   .faq-container {
-    max-width: 800px;
+    max-width: 860px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-10);
+  }
+
+  .guide-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .guide-h1 {
+    font-size: clamp(1.85rem, 3.4vw, 2.4rem);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+    line-height: 1.2;
+  }
+
+  .guide-lead {
+    font-size: 1.06rem;
+    line-height: 1.65;
+    color: var(--color-body);
+  }
+
+  .geo-highlight-card {
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-hairline);
+    border-left: 3px solid var(--color-primary);
+  }
+
+  .geo-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    background: var(--color-primary-soft);
+    border: 1px solid var(--color-hairline);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-ink);
+    margin-bottom: var(--space-2);
+  }
+
+  .geo-fact {
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: var(--color-ink);
+    margin: 0;
+  }
+
+  .depth-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .section-heading {
+    font-size: 1.4rem;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+  }
+
+  .usecases-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: var(--space-4);
+  }
+
+  .usecase-card {
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-card);
+    border: 1px solid var(--color-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .usecase-card h3 {
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .usecase-card p {
+    font-size: 0.9rem;
+    line-height: 1.58;
+    color: var(--color-body);
+  }
+
+  .comparison-table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+  }
+
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    text-align: left;
+    background: var(--color-surface-card);
+  }
+
+  .comparison-table th,
+  .comparison-table td {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-hairline);
+    color: var(--color-body);
+  }
+
+  .comparison-table th {
+    background: var(--color-canvas-soft);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .comparison-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .comparison-table tr:hover td {
+    background: var(--color-primary-soft);
   }
 
   .faq-header {
@@ -57,7 +237,8 @@ const faqs = LOCALIZED_FAQS[locale] ?? LOCALIZED_FAQS.en;
   }
 
   .faq-title {
-    font-size: 1.8rem;
+    font-size: 1.65rem;
+    font-weight: 400;
     color: var(--color-ink);
     margin-bottom: var(--space-2);
   }
@@ -99,7 +280,8 @@ const faqs = LOCALIZED_FAQS[locale] ?? LOCALIZED_FAQS.en;
   .faq-icon {
     font-family: var(--font-mono);
     font-size: 1.2rem;
-    color: var(--color-primary);
+    font-weight: 500;
+    color: var(--color-ink);
     transition: transform var(--duration-fast) var(--ease-out-quint);
   }
 
@@ -114,7 +296,7 @@ const faqs = LOCALIZED_FAQS[locale] ?? LOCALIZED_FAQS.en;
     line-height: 1.6;
   }
 
-  .faq-answer :global(a) {
+  .faq-container :global(a) {
     color: var(--color-ink);
     text-decoration: underline;
     text-decoration-thickness: 1.5px;
@@ -123,7 +305,16 @@ const faqs = LOCALIZED_FAQS[locale] ?? LOCALIZED_FAQS.en;
     transition: color var(--duration-fast) var(--ease-out-quint);
   }
 
-  .faq-answer :global(a:hover) {
+  .faq-container :global(a:hover) {
     color: var(--color-primary);
+  }
+
+  .faq-container :global(kbd) {
+    font-size: 0.8em;
+    padding: 1px 6px;
+    border-radius: var(--radius-xs);
+    background: var(--color-canvas-soft);
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
   }
 </style>

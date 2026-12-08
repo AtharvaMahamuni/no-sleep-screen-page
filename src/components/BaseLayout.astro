@@ -1,6 +1,6 @@
 ---
 import type { SupportedLocale } from '../i18n/ui';
-import { LOCALES, DEFAULT_LOCALE } from '../i18n/ui';
+import { LOCALES, DEFAULT_LOCALE, HREFLANG_MAP, OG_LOCALE_MAP } from '../i18n/ui';
 import { getLocalizedPath, hasMultilingualAlternates } from '../i18n/utils';
 import GoogleAnalytics from './GoogleAnalytics.astro';
 import '../styles/global.css';
@@ -22,10 +22,12 @@ const {
 const siteUrl = 'https://nosleeppage.com';
 const canonicalUrl = new URL(canonicalPath, siteUrl).href;
 const currentDir = LOCALES[locale]?.dir || 'ltr';
+const htmlLang = HREFLANG_MAP[locale] || locale;
+const ogLocale = OG_LOCALE_MAP[locale] || 'en_US';
 ---
 
 <!doctype html>
-<html lang={locale} dir={currentDir}>
+<html lang={htmlLang} dir={currentDir}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -35,6 +37,7 @@ const currentDir = LOCALES[locale]?.dir || 'ltr';
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={ogLocale} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -65,7 +68,7 @@ const currentDir = LOCALES[locale]?.dir || 'ltr';
     {hasMultilingualAlternates(canonicalPath) && Object.keys(LOCALES).map((loc) => (
       <link
         rel="alternate"
-        hreflang={loc}
+        hreflang={HREFLANG_MAP[loc as SupportedLocale]}
         href={`${siteUrl}${getLocalizedPath(canonicalPath, loc as SupportedLocale)}`}
       />
     ))}
@@ -90,8 +93,17 @@ const currentDir = LOCALES[locale]?.dir || 'ltr';
     <slot />
 
     <script>
-      // Register PWA service worker if supported
-      if ('serviceWorker' in navigator && import.meta.env.PROD) {
+      // Register PWA service worker only on production top-level window (never during local dev or automation)
+      const isProdHost = ['nosleeppage.com'].includes(window.location.hostname);
+      const isAutomation = navigator.webdriver === true;
+      if (
+        'serviceWorker' in navigator &&
+        import.meta.env.PROD &&
+        import.meta.env.PUBLIC_E2E !== 'true' &&
+        isProdHost &&
+        !isAutomation &&
+        window.top === window.self
+      ) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js').catch(err => {
             console.warn('[NoSleep] SW registration failed:', err);

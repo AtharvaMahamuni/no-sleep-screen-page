@@ -6,47 +6,72 @@ interface Props {
 
 const gaMeasurementId = (Astro.props.gaId || import.meta.env.PUBLIC_GA_MEASUREMENT_ID || 'G-XYJ8XQDZ3B').trim();
 const gtmContainerId = (Astro.props.gtmId || import.meta.env.PUBLIC_GTM_ID || 'GTM-K56MBWRB').trim();
+const isDisabledBuild = import.meta.env.DEV || import.meta.env.PUBLIC_E2E === 'true';
 ---
 
-<!-- DNS preconnect & prefetch for Google Analytics and Tag Manager -->
-<link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
-<link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-
-<!-- Google tag (gtag.js) for Google Analytics 4 (G-XYJ8XQDZ3B) -->
-<script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}></script>
-<script is:inline define:vars={{ gaMeasurementId, gtmContainerId }}>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  window.gtag = gtag;
-
-  gtag('js', new Date());
-  gtag('config', gaMeasurementId, {
-    anonymize_ip: true,
-  });
-
-  if (gtmContainerId) {
-    gtag('config', gtmContainerId);
-  }
-</script>
-
-<!-- Google Tag Manager Container (GTM-K56MBWRB) deferred until window load/idle to protect FCP/TBT -->
-<script is:inline define:vars={{ gtmContainerId }}>
-  if (gtmContainerId) {
-    var loadGtm = function() {
-      if (window.__nsGtmLoaded) return;
-      window.__nsGtmLoaded = true;
-      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-      })(window,document,'script','dataLayer',gtmContainerId);
-    };
-    window.addEventListener('load', function() {
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(loadGtm, { timeout: 1500 });
-      } else {
-        setTimeout(loadGtm, 800);
+{!isDisabledBuild && (
+  <script is:inline define:vars={{ gaMeasurementId, gtmContainerId }}>
+    (function (w, d) {
+      // Allowlist guard: never track localhost, 127.0.0.1, preview deploys, iframes, or browser automation
+      var allowedHosts = ['nosleeppage.com'];
+      if (allowedHosts.indexOf(w.location.hostname) === -1) return;
+      if (w.navigator && w.navigator.webdriver === true) return;
+      try {
+        if (w.top !== w.self) return;
+      } catch (e) {
+        return;
       }
-    }, { once: true });
-  }
-</script>
+
+      // Allow owner/developer manual opt-out via ?no_ga=1 or localStorage
+      try {
+        if (w.location.search.indexOf('no_ga=1') !== -1) {
+          w.localStorage.setItem('ga_disable_local', '1');
+        }
+        if (w.localStorage.getItem('ga_disable_local') === '1') return;
+        var rawPrefs = w.localStorage.getItem('nosleep_prefs_v1');
+        if (rawPrefs && JSON.parse(rawPrefs).analyticsOptOut) return;
+      } catch (e) {}
+
+      // 1. Initialize GA4 (G-XYJ8XQDZ3B)
+      w.dataLayer = w.dataLayer || [];
+      function gtag() {
+        w.dataLayer.push(arguments);
+      }
+      w.gtag = gtag;
+      gtag('js', new Date());
+      gtag('config', gaMeasurementId, { anonymize_ip: true });
+      if (gtmContainerId) {
+        gtag('config', gtmContainerId);
+      }
+
+      var gaScript = d.createElement('script');
+      gaScript.async = true;
+      gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaMeasurementId);
+      d.head.appendChild(gaScript);
+
+      // 2. Defer secondary GTM container until window load/idle to protect FCP/TBT
+      if (gtmContainerId) {
+        var loadGtm = function () {
+          if (w.__nsGtmLoaded) return;
+          w.__nsGtmLoaded = true;
+          w.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+          var gtmScript = d.createElement('script');
+          gtmScript.async = true;
+          gtmScript.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(gtmContainerId);
+          d.head.appendChild(gtmScript);
+        };
+        w.addEventListener(
+          'load',
+          function () {
+            if ('requestIdleCallback' in w) {
+              w.requestIdleCallback(loadGtm, { timeout: 1500 });
+            } else {
+              w.setTimeout(loadGtm, 800);
+            }
+          },
+          { once: true }
+        );
+      }
+    })(window, document);
+  </script>
+)}
