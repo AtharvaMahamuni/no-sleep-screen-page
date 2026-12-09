@@ -112,6 +112,14 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.system': 'System',
     'ui.lowPower': 'Low Power Mode',
 
+    'settings.modules': 'On-Screen Controls',
+    'settings.behavior': 'Display & Auto-Hide',
+    'settings.atmosphere': 'Atmosphere Presets',
+    'settings.ambientSound': 'Ambient Soundscape',
+    'settings.pomodoro': 'Pomodoro Timer',
+    'settings.utilityTools': 'Quick View Tools',
+    'settings.autoHideWakeLock': 'Auto-hide menus while awake',
+
     'seo.quickAnswers': 'Common Questions',
     'seo.faqSubtitle': 'Clear, factual information regarding browser screen wake locks and ambient focus.',
     'seo.whatIs': 'What is NoSleep?',
@@ -197,6 +205,14 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.dark': 'Oscuro',
     'ui.system': 'Sistema',
     'ui.lowPower': 'Ahorro de Batería',
+
+    'settings.modules': 'Controles en Pantalla',
+    'settings.behavior': 'Pantalla y Ocultamiento',
+    'settings.atmosphere': 'Escenas de Atmósfera',
+    'settings.ambientSound': 'Sonido Ambiental',
+    'settings.pomodoro': 'Temporizador Pomodoro',
+    'settings.utilityTools': 'Herramientas Rápidas',
+    'settings.autoHideWakeLock': 'Ocultar menús al mantener activa',
 
     'seo.quickAnswers': 'Preguntas Frecuentes',
     'seo.faqSubtitle': 'Información clara y práctica sobre el bloqueo de reposo en navegador y concentración.',
@@ -284,6 +300,14 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.system': 'System',
     'ui.lowPower': 'Energiesparmodus',
 
+    'settings.modules': 'Bildschirm-Module',
+    'settings.behavior': 'Anzeige & Ausblenden',
+    'settings.atmosphere': 'Atmosphäre-Szenen',
+    'settings.ambientSound': 'Umgebungsklänge',
+    'settings.pomodoro': 'Pomodoro-Timer',
+    'settings.utilityTools': 'Schnellwerkzeuge',
+    'settings.autoHideWakeLock': 'Menüs bei aktivem Wachhalten ausblenden',
+
     'seo.quickAnswers': 'Häufige Fragen',
     'seo.faqSubtitle': 'Klare Fakten zur Screen Wake Lock API im Browser und konzentriertem Arbeiten.',
     'seo.whatIs': 'Was ist NoSleep?',
@@ -369,6 +393,14 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.dark': 'Sombre',
     'ui.system': 'Système',
     'ui.lowPower': 'Mode Économie',
+
+    'settings.modules': 'Contrôles à l’Écran',
+    'settings.behavior': 'Affichage & Masquage',
+    'settings.atmosphere': 'Scènes d’Atmosphère',
+    'settings.ambientSound': 'Ambiance Sonore',
+    'settings.pomodoro': 'Minuteur Pomodoro',
+    'settings.utilityTools': 'Outils Rapides',
+    'settings.autoHideWakeLock': 'Masquer les menus quand actif',
 
     'seo.quickAnswers': 'Questions Fréquentes',
     'seo.faqSubtitle': 'Informations claires sur le verrouillage de veille écran dans le navigateur.',
@@ -456,6 +488,14 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.system': 'Sistema',
     'ui.lowPower': 'Economia de Bateria',
 
+    'settings.modules': 'Controles na Tela',
+    'settings.behavior': 'Exibição e Ocultação',
+    'settings.atmosphere': 'Cenas de Atmosfera',
+    'settings.ambientSound': 'Áudio Ambiente',
+    'settings.pomodoro': 'Timer Pomodoro',
+    'settings.utilityTools': 'Ferramentas Rápidas',
+    'settings.autoHideWakeLock': 'Ocultar menus com tela ativa',
+
     'seo.quickAnswers': 'Perguntas Frequentes',
     'seo.faqSubtitle': 'Respostas diretas sobre como manter a tela ligada no navegador sem instalar programas.',
     'seo.whatIs': 'O que é o NoSleep?',
@@ -541,6 +581,14 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.dark': 'ダーク',
     'ui.system': '自動',
     'ui.lowPower': '省電力モード',
+
+    'settings.modules': '画面表示モジュール',
+    'settings.behavior': '表示・自動非表示',
+    'settings.atmosphere': '背景プリセット',
+    'settings.ambientSound': '環境サウンドバー',
+    'settings.pomodoro': 'ポモドーロタイマー',
+    'settings.utilityTools': 'クイックツール (PiP・全画面)',
+    'settings.autoHideWakeLock': '画面保持中はメニューを自動非表示',
 
     'seo.quickAnswers': 'よくある質問',
     'seo.faqSubtitle': 'ブラウザでの画面スリープ防止（Screen Wake Lock）と環境音に関する詳細情報。',
@@ -628,6 +676,14 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.system': '跟随系统',
     'ui.lowPower': '低电量节能模式',
 
+    'settings.modules': '屏幕控制模块',
+    'settings.behavior': '显示与自动隐藏',
+    'settings.atmosphere': '氛围场景切换',
+    'settings.ambientSound': '环境白噪音栏',
+    'settings.pomodoro': '番茄专注计时器',
+    'settings.utilityTools': '快捷工具 (画中画 / 全屏)',
+    'settings.autoHideWakeLock': '常亮激活时无操作自动隐藏菜单',
+
     'seo.quickAnswers': '常见问题',
     'seo.faqSubtitle': '关于浏览器屏幕唤醒锁（Screen Wake Lock）与防熄屏的清晰解答。',
     'seo.whatIs': '什么是 NoSleep？',
@@ -713,6 +769,14 @@ export const UI_STRINGS: Record<SupportedLocale, Record<string, string>> = {
     'ui.dark': '다크',
     'ui.system': '시스템 설정',
     'ui.lowPower': '저전력 모드',
+
+    'settings.modules': '화면 컨트롤 모듈',
+    'settings.behavior': '표시 및 자동 숨김',
+    'settings.atmosphere': '배경 분위기 프리셋',
+    'settings.ambientSound': '환경 사운드 바',
+    'settings.pomodoro': '뽀모도로 타이머',
+    'settings.utilityTools': '빠른 도구 (PiP · 전체화면)',
+    'settings.autoHideWakeLock': '화면 유지 중 동작 없으면 메뉴 숨김',
 
     'seo.quickAnswers': '자주 묻는 질문',
     'seo.faqSubtitle': '브라우저 Screen Wake Lock API 및 화면 절전 방지에 대한 핵심 안내.',

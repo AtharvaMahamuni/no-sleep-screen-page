@@ -1,4 +1,4 @@
-import type { AmbientPreset, UserPreferences } from '../../types';
+import type { AmbientPreset, FeatureFlags, TimerThemeId, UserPreferences } from '../../types';
 
 export const DEFAULT_PRESETS: AmbientPreset[] = [
   {
@@ -85,7 +85,18 @@ export class PreferencesEngine {
   }
 
   public getPreferences(): UserPreferences {
-    return { ...this.prefs };
+    return {
+      ...this.prefs,
+      features: { ...this.prefs.features },
+    };
+  }
+
+  public setFeatureFlag<K extends keyof FeatureFlags>(key: K, enabled: boolean): void {
+    this.prefs.features = {
+      ...this.prefs.features,
+      [key]: enabled,
+    };
+    this.save();
   }
 
   public getActivePreset(): AmbientPreset {
@@ -118,6 +129,16 @@ export class PreferencesEngine {
 
   public setAnalyticsOptOut(enabled: boolean): void {
     this.prefs.analyticsOptOut = enabled;
+    this.save();
+  }
+
+  public setWakeDuration(minutes: number | null): void {
+    this.prefs.wakeDurationMinutes = minutes === null ? null : Math.max(1, Math.min(1440, Math.round(minutes)));
+    this.save();
+  }
+
+  public setWakeTimerTheme(theme: TimerThemeId): void {
+    this.prefs.wakeTimerTheme = theme;
     this.save();
   }
 
@@ -188,7 +209,15 @@ export class PreferencesEngine {
       if (item) {
         const parsed = JSON.parse(item);
         if (parsed.version === 1) {
-          return parsed;
+          const defaults = this.getDefaults();
+          return {
+            ...defaults,
+            ...parsed,
+            features: {
+              ...defaults.features,
+              ...(parsed.features || {}),
+            },
+          };
         }
       }
     } catch (e) {
@@ -217,6 +246,15 @@ export class PreferencesEngine {
       customPresets: [],
       lastUsedMasterVolume: 0.8,
       analyticsOptOut: false,
+      wakeDurationMinutes: null,
+      wakeTimerTheme: 'sand-hourglass',
+      features: {
+        autoHideOnWakeLock: true,
+        showAtmosphere: false,
+        showAmbientSound: false,
+        showPomodoro: false,
+        showUtilityTools: true,
+      },
     };
   }
 

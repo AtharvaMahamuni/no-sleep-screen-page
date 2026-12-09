@@ -5,6 +5,7 @@ export interface IScene {
   resize(width: number, height: number, dpr: number): void;
   render(ctx: CanvasRenderingContext2D, deltaTime: number): void;
   onPointerMove?(x: number, y: number): void;
+  onTimerProgress?(progress: number, remainingSeconds: number, totalSeconds: number, isTimedActive: boolean): void;
   destroy(): void;
 }
 
@@ -24,6 +25,10 @@ export class SceneManager {
   private dpr: number = 1;
   private prefersReducedMotion: boolean = false;
   private startTimerId: number | null = null;
+  private timerProgress = 0;
+  private timerRemainingSeconds = 0;
+  private timerTotalSeconds = 0;
+  private isTimedActive = false;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -71,6 +76,12 @@ export class SceneManager {
 
     const scene = factory();
     scene.init(this.ctx, this.width, this.height, this.dpr);
+    scene.onTimerProgress?.(
+      this.timerProgress,
+      this.timerRemainingSeconds,
+      this.timerTotalSeconds,
+      this.isTimedActive
+    );
     this.currentScene = scene;
 
     // Render single crisp initial frame immediately
@@ -101,6 +112,25 @@ export class SceneManager {
         this.lastTime = performance.now();
         this.animFrameId = requestAnimationFrame(this.loop);
       }
+    }
+  }
+
+  /** Pushes wake-timer completion progress (0..1) into the active canvas scene. */
+  public setTimerProgress(
+    progress: number,
+    remainingSeconds: number,
+    totalSeconds: number,
+    isTimedActive: boolean
+  ): void {
+    this.timerProgress = progress;
+    this.timerRemainingSeconds = remainingSeconds;
+    this.timerTotalSeconds = totalSeconds;
+    this.isTimedActive = isTimedActive;
+
+    this.currentScene?.onTimerProgress?.(progress, remainingSeconds, totalSeconds, isTimedActive);
+    if (this.prefersReducedMotion && this.currentScene) {
+      this.ctx.clearRect(0, 0, this.width, this.height);
+      this.currentScene.render(this.ctx, 0);
     }
   }
 

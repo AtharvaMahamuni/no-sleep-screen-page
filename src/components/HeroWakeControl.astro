@@ -16,6 +16,7 @@ const t = useTranslations(locale);
     <div class="hero-status-pill">
       <span class="status-indicator" id="hero-wakelock-status-badge" data-status="idle"></span>
       <span class="status-text mono" id="hero-wakelock-status-text">{t('wakelock.idle')}</span>
+      <span class="hero-timer-chip mono" id="hero-wake-timer-readout" hidden>25:00</span>
     </div>
 
     <!-- Main Wake Lock Action Hero Button -->
@@ -60,6 +61,47 @@ const t = useTranslations(locale);
         <span class="hero-btn-sub" id="hero-btn-sub">{t('wakelock.heroDescIdle')}</span>
       </div>
     </button>
+
+    <!-- Screen Timer Duration Presets -->
+    <div class="wake-timer-controls">
+      <div class="wake-duration-bar" role="group" aria-label="Screen Wake Timer Duration">
+        <button class="duration-pill active" data-wake-minutes="inf" aria-pressed="true" title="Keep screen awake indefinitely">
+          ∞
+        </button>
+        <button class="duration-pill" data-wake-minutes="25" aria-pressed="false">25m</button>
+        <button class="duration-pill" data-wake-minutes="50" aria-pressed="false">50m</button>
+        <button class="duration-pill" data-wake-minutes="120" aria-pressed="false">120m</button>
+        <button id="wake-custom-btn" class="duration-pill" aria-pressed="false" aria-expanded="false">
+          Custom
+        </button>
+      </div>
+
+      <!-- Custom Minutes Inline Row -->
+      <div id="wake-custom-row" class="wake-custom-row" hidden>
+        <label class="custom-label" for="wake-custom-input">Minutes</label>
+        <input
+          id="wake-custom-input"
+          class="custom-min-input mono"
+          type="number"
+          min="1"
+          max="1440"
+          value="90"
+          inputmode="numeric"
+        />
+        <button id="wake-custom-apply-btn" class="custom-apply-btn" type="button">Set</button>
+      </div>
+
+      <!-- Time-Visualizing Animation Themes (Visible when timed duration selected) -->
+      <div id="wake-theme-row" class="wake-theme-row" role="group" aria-label="Timer Visual Theme" hidden>
+        <span class="wake-theme-label">Visual</span>
+        <div class="wake-theme-pills">
+          <button class="theme-chip active" data-timer-theme="sand-hourglass" aria-pressed="true">Sand</button>
+          <button class="theme-chip" data-timer-theme="tidal-basin" aria-pressed="false">Tide</button>
+          <button class="theme-chip" data-timer-theme="solar-arc" aria-pressed="false">Solar</button>
+          <button class="theme-chip" data-timer-theme="candle-ember" aria-pressed="false">Ember</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Trust & Feature Signals -->
     <div class="hero-badges-group">
@@ -171,10 +213,10 @@ const t = useTranslations(locale);
   }
 
   .hero-wake-button.active {
-    background: var(--color-active-btn-bg);
-    border: 2px solid var(--color-active-btn-border);
-    color: var(--color-active-btn-text);
-    box-shadow: 0 8px 24px var(--color-primary-glow), 0 0 0 1px var(--color-active-btn-border);
+    background: var(--color-hero-active-bg);
+    border: 2px solid var(--color-hero-active-border);
+    color: var(--color-hero-active-title);
+    box-shadow: 0 8px 24px var(--color-primary-glow), 0 0 0 1px var(--color-hero-active-border);
   }
 
   .hero-button-icon-wrapper {
@@ -219,7 +261,7 @@ const t = useTranslations(locale);
   }
 
   .hero-wake-button.active .hero-btn-title {
-    color: var(--color-active-btn-text);
+    color: var(--color-hero-active-title);
   }
 
   .hero-btn-sub {
@@ -230,7 +272,146 @@ const t = useTranslations(locale);
   }
 
   .hero-wake-button.active .hero-btn-sub {
-    color: var(--color-active-btn-sub);
+    color: var(--color-hero-active-sub);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .hero-timer-chip {
+    padding-left: var(--space-2);
+    border-left: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wake-timer-controls {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .wake-duration-bar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--radius-md);
+    background: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+  }
+
+  .duration-pill {
+    padding: 6px 4px;
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--color-body);
+    background: transparent;
+    transition: all var(--duration-fast) var(--ease-out-quint);
+    text-align: center;
+  }
+
+  .duration-pill:hover {
+    color: var(--color-ink);
+    background: var(--color-hairline-soft);
+  }
+
+  .duration-pill.active {
+    background: var(--color-surface-card);
+    color: var(--color-ink);
+    border: 1px solid var(--color-primary);
+    font-weight: 600;
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .wake-custom-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: var(--radius-full);
+    background: var(--color-canvas);
+    border: 1px solid var(--color-hairline-strong);
+  }
+
+  .custom-label {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--color-body);
+  }
+
+  .custom-min-input {
+    width: 64px;
+    padding: 3px 6px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-hairline-strong);
+    background: var(--color-surface-card);
+    color: var(--color-ink);
+    font-size: 0.82rem;
+    text-align: center;
+  }
+
+  .custom-apply-btn {
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    background: var(--color-active-btn-bg);
+    color: var(--color-active-btn-text);
+    border: 1px solid var(--color-primary);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .wake-theme-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 6px;
+    border-radius: var(--radius-full);
+    background: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+  }
+
+  .wake-theme-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-body);
+    padding-left: 4px;
+  }
+
+  .wake-theme-pills {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .theme-chip {
+    padding: 3px 9px;
+    border-radius: var(--radius-full);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--color-body);
+    background: transparent;
+    transition: all var(--duration-fast) var(--ease-out-quint);
+  }
+
+  .theme-chip:hover {
+    color: var(--color-ink);
+    background: var(--color-hairline-soft);
+  }
+
+  .theme-chip.active {
+    background: var(--color-surface-card);
+    color: var(--color-ink);
+    border: 1px solid var(--color-primary);
+    font-weight: 600;
   }
 
   .hero-badges-group {

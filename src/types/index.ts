@@ -31,6 +31,16 @@ export interface AmbientPreset {
   isBuiltIn: boolean;
 }
 
+export type TimerThemeId = 'sand-hourglass' | 'tidal-basin' | 'solar-arc' | 'candle-ember';
+
+export interface FeatureFlags {
+  autoHideOnWakeLock: boolean;
+  showAtmosphere: boolean;
+  showAmbientSound: boolean;
+  showPomodoro: boolean;
+  showUtilityTools: boolean;
+}
+
 export interface UserPreferences {
   version: number;
   theme: 'light' | 'dark' | 'system';
@@ -40,6 +50,9 @@ export interface UserPreferences {
   customPresets: AmbientPreset[];
   lastUsedMasterVolume: number;
   analyticsOptOut: boolean;
+  wakeDurationMinutes: number | null;
+  wakeTimerTheme: TimerThemeId;
+  features: FeatureFlags;
 }
 
 export interface SessionState {

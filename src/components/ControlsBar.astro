@@ -10,11 +10,11 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-<div class="controls-bar-wrapper">
-  <!-- Presets Pill Bar (With interactive Atmosphere trigger) -->
-  <div class="preset-pills-bar glass-surface" role="radiogroup" aria-label="Atmosphere Presets">
-    <button id="atmosphere-btn" class="preset-label-tag" title="Click to cycle Atmosphere presets" aria-label="Cycle Atmosphere Presets">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<div class="controls-bar-wrapper" id="controls-bar-wrapper">
+  <!-- Atmosphere Presets Pill Bar (Feature-flagged via Settings -> showAtmosphere) -->
+  <div id="atmosphere-bar" class="preset-pills-bar glass-surface" role="radiogroup" aria-label="Atmosphere Presets" hidden>
+    <button id="atmosphere-btn" class="preset-label-tag" title="Cycle Atmosphere Presets" aria-label="Cycle Atmosphere Presets">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="12" cy="12" r="5"></circle>
         <line x1="12" y1="1" x2="12" y2="3"></line>
         <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -22,46 +22,41 @@ const t = useTranslations(locale);
         <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
       </svg>
       <span>{t('controls.atmosphere')}</span>
-      <span class="atmosphere-cycle-indicator" aria-hidden="true">↻</span>
     </button>
 
     <div class="preset-buttons">
       <button class="preset-pill active" data-preset-id="rainy-evening" role="radio" aria-checked="true" aria-label="Rainy Evening Preset">
-        <span class="preset-emoji">🌧️</span>
-        <span>{t('preset.rainy')}</span>
+        {t('preset.rainy')}
       </button>
       <button class="preset-pill" data-preset-id="deep-focus" role="radio" aria-checked="false" aria-label="Deep Focus Preset">
-        <span class="preset-emoji">☕</span>
-        <span>{t('preset.deepFocus')}</span>
+        {t('preset.deepFocus')}
       </button>
       <button class="preset-pill" data-preset-id="ocean-calm" role="radio" aria-checked="false" aria-label="Ocean Calm Preset">
-        <span class="preset-emoji">🌊</span>
-        <span>{t('preset.oceanCalm')}</span>
+        {t('preset.oceanCalm')}
       </button>
       <button class="preset-pill" data-preset-id="cosmic-galaxy" role="radio" aria-checked="false" aria-label="Cosmic Galaxy Preset">
-        <span class="preset-emoji">🌌</span>
-        <span>{t('preset.galaxy')}</span>
+        {t('preset.galaxy')}
       </button>
     </div>
   </div>
 
-  <!-- Primary Floating Action Controls Dock -->
-  <div class="controls-dock glass-surface" role="toolbar" aria-label="Application Controls">
-    <!-- Sound Section -->
-    <div class="dock-cluster sound-cluster">
+  <!-- Minimal Floating Capsule Dock -->
+  <div id="controls-dock" class="controls-dock glass-surface" role="toolbar" aria-label="Application Controls">
+    <!-- Ambient Sound Cluster (Feature-flagged via Settings -> showAmbientSound) -->
+    <div id="sound-cluster" class="dock-cluster sound-cluster" hidden>
       <button id="audio-play-pause-btn" class="dock-btn primary-dock-btn" aria-label={t('sound.play')}>
-        <svg class="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <svg class="play-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <polygon points="5 3 19 12 5 21 5 3"></polygon>
         </svg>
-        <svg class="pause-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+        <svg class="pause-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;" aria-hidden="true">
           <rect x="6" y="4" width="4" height="16"></rect>
           <rect x="14" y="4" width="4" height="16"></rect>
         </svg>
         <span id="audio-btn-label">{t('controls.playSounds')}</span>
       </button>
 
-      <button id="open-mixer-btn" class="dock-btn" aria-label={t('sound.mixer')} title="Adjust Rain, Ocean, Noise & Melody volumes">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <button id="open-mixer-btn" class="icon-dock-btn" aria-label={t('sound.mixer')} title={t('sound.mixer')}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <line x1="4" y1="21" x2="4" y2="14"></line>
           <line x1="4" y1="10" x2="4" y2="3"></line>
           <line x1="12" y1="21" x2="12" y2="12"></line>
@@ -72,78 +67,69 @@ const t = useTranslations(locale);
           <circle cx="12" cy="10" r="2"></circle>
           <circle cx="20" cy="14" r="2"></circle>
         </svg>
-        <span>{t('controls.mixer')}</span>
-        <span class="dock-badge">5</span>
       </button>
     </div>
 
-    <div class="dock-divider"></div>
-
-    <!-- Timer Section -->
-    <div class="dock-cluster timer-cluster" role="group" aria-label="Timer">
+    <!-- Pomodoro Timer Cluster (Feature-flagged via Settings -> showPomodoro) -->
+    <div id="timer-cluster" class="dock-cluster timer-cluster" role="group" aria-label="Timer" hidden>
       <div class="timer-display-group">
         <span class="timer-tag" id="timer-mode-tag">{t('controls.timerLabel')}</span>
         <span id="timer-display" class="timer-digits mono">25:00</span>
-        <!-- Minimalist Pomodoro Cycle Pips -->
-        <div class="timer-cycle-pips" id="timer-cycle-pips" role="group" aria-label="Pomodoro Cycle Progress" title="Sprint 1 of 4">
-          <span class="cycle-pip active" data-cycle="1"></span>
-          <span class="cycle-pip" data-cycle="2"></span>
-          <span class="cycle-pip" data-cycle="3"></span>
-          <span class="cycle-pip" data-cycle="4"></span>
-        </div>
       </div>
 
       <div class="timer-actions">
         <button id="timer-start-pause-btn" class="timer-btn primary" aria-label="Start or Pause Timer">
           {t('timer.start')}
         </button>
-        <button id="timer-reset-btn" class="timer-btn secondary" aria-label="Reset Timer" title="Reset to initial interval">
-          {t('timer.reset')}
-        </button>
-        <button id="open-timer-modal-btn" class="timer-btn options" aria-label="Timer Mode Options" title="Select Pomodoro (25m), Break (5m), or Sleep Timer">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        <button id="timer-reset-btn" class="icon-dock-btn" aria-label={t('timer.reset')} title={t('timer.reset')}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
           </svg>
-          <span>{t('controls.timerModes')}</span>
+        </button>
+        <button id="open-timer-modal-btn" class="icon-dock-btn" aria-label={t('controls.timerModes')} title={t('controls.timerModes')}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
         </button>
       </div>
     </div>
 
-    <div class="dock-divider"></div>
-
-    <!-- Utility & View Actions -->
-    <div class="dock-cluster tools-cluster">
-      <button id="fullscreen-toggle-btn" class="icon-dock-btn" aria-label={t('ui.fullscreen')} title="Toggle Fullscreen View">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <!-- Quick Utility & View Tools (Feature-flagged via Settings -> showUtilityTools) -->
+    <div id="tools-cluster" class="dock-cluster tools-cluster">
+      <button id="fullscreen-toggle-btn" class="icon-dock-btn" aria-label={t('ui.fullscreen')} title={`${t('ui.fullscreen')} (F)`}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
         </svg>
-        <span class="tool-label">{t('ui.fullscreen')}</span>
       </button>
 
-      <button id="pip-toggle-btn" class="icon-dock-btn" aria-label={t('ui.pip')} title="Floating Mini Player Window">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <button id="pip-toggle-btn" class="icon-dock-btn" aria-label={t('ui.pip')} title={t('ui.pip')}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
           <rect x="11" y="9" width="9" height="6" rx="1"></rect>
         </svg>
-        <span class="tool-label">{t('ui.pip')}</span>
       </button>
 
-      <button id="share-preset-btn" class="icon-dock-btn" aria-label={t('ui.share')} title="Copy link to your current scene and sound setup">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <button id="share-preset-btn" class="icon-dock-btn" aria-label={t('ui.share')} title={t('ui.share')}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="18" cy="5" r="3"></circle>
           <circle cx="6" cy="12" r="3"></circle>
           <circle cx="18" cy="19" r="3"></circle>
           <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
           <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
         </svg>
-        <span class="tool-label" id="share-btn-text">{t('ui.share')}</span>
+        <span class="share-status-text" id="share-btn-text" aria-live="polite"></span>
       </button>
     </div>
   </div>
 </div>
 
 <style>
+  [hidden] {
+    display: none !important;
+  }
+
   .controls-bar-wrapper {
     position: absolute;
     bottom: var(--space-5);
@@ -152,7 +138,7 @@ const t = useTranslations(locale);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-2-5, 10px);
+    gap: 8px;
     z-index: 50;
     width: max-content;
     max-width: calc(100vw - var(--space-4));
@@ -163,8 +149,8 @@ const t = useTranslations(locale);
     pointer-events: auto;
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-1) var(--space-2);
+    gap: var(--space-1-5, 6px);
+    padding: 4px 8px;
     border-radius: var(--radius-full);
     background: var(--color-surface-glass);
     border: 1px solid var(--color-hairline);
@@ -174,48 +160,34 @@ const t = useTranslations(locale);
   .preset-label-tag {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
+    gap: 5px;
+    padding: 4px 8px;
     font-size: 0.72rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     color: var(--color-body);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
+    border-radius: var(--radius-full);
     background: transparent;
     transition: all var(--duration-fast) var(--ease-out-quint);
   }
 
   .preset-label-tag:hover {
-    color: var(--color-primary);
-    background: var(--color-primary-soft);
-  }
-
-  .atmosphere-cycle-indicator {
-    font-size: 0.85rem;
-    opacity: 0.7;
-    margin-left: 2px;
-    transition: transform var(--duration-normal) var(--ease-out-quint);
-  }
-
-  .preset-label-tag:hover .atmosphere-cycle-indicator {
-    transform: rotate(180deg);
+    color: var(--color-ink);
+    background: var(--color-hairline-soft);
   }
 
   .preset-buttons {
     display: flex;
     align-items: center;
-    gap: var(--space-1);
+    gap: 2px;
   }
 
   .preset-pill {
-    padding: var(--space-1) var(--space-3);
+    padding: 4px 10px;
     border-radius: var(--radius-full);
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 500;
     color: var(--color-body);
-    gap: 6px;
     background: transparent;
     transition: all var(--duration-fast) var(--ease-out-quint);
   }
@@ -232,17 +204,12 @@ const t = useTranslations(locale);
     font-weight: 600;
   }
 
-  .preset-emoji {
-    font-size: 0.95rem;
-    line-height: 1;
-  }
-
   .controls-dock {
     pointer-events: auto;
     display: flex;
     align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2);
+    padding: 6px 10px;
     border-radius: var(--radius-full);
     box-shadow: var(--shadow-floating);
     background: var(--color-surface-glass);
@@ -253,38 +220,29 @@ const t = useTranslations(locale);
   .dock-cluster {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: 6px;
   }
 
-  .dock-divider {
-    width: 1px;
-    height: 24px;
-    background: var(--color-hairline);
+  .dock-cluster:not([hidden]) ~ .dock-cluster:not([hidden]) {
+    border-left: 1px solid var(--color-hairline);
+    padding-left: var(--space-2);
   }
 
   .dock-btn {
-    padding: var(--space-1-5) var(--space-3);
+    padding: 5px 12px;
     border-radius: var(--radius-full);
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     font-weight: 500;
     color: var(--color-ink);
-    gap: var(--space-2);
+    gap: 6px;
     background: var(--color-canvas);
     border: 1px solid var(--color-hairline);
     transition: all var(--duration-fast) var(--ease-out-quint);
   }
 
   .dock-btn:hover {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-    background: var(--color-surface-card);
-  }
-
-  .primary-dock-btn {
-    background: var(--color-canvas);
     border-color: var(--color-hairline-strong);
-    color: var(--color-ink);
-    font-weight: 600;
+    background: var(--color-surface-card);
   }
 
   .primary-dock-btn.playing {
@@ -293,125 +251,65 @@ const t = useTranslations(locale);
     border-color: var(--color-active-btn-border);
   }
 
-  .dock-badge {
-    padding: 1px 6px;
-    border-radius: var(--radius-full);
-    background: var(--color-hairline);
-    color: var(--color-ink);
-    font-size: 0.72rem;
-    font-family: var(--font-mono);
-    font-weight: 600;
-  }
-
-  /* Timer Cluster */
-  .timer-cluster {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
+  /* Compact Timer Cluster */
   .timer-display-group {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 0 var(--space-1);
+    align-items: baseline;
+    gap: 6px;
+    padding: 0 4px;
   }
 
   .timer-tag {
-    font-size: 0.65rem;
+    font-size: 0.68rem;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     color: var(--color-body);
-    line-height: 1;
   }
 
   .timer-digits {
-    font-size: 1.05rem;
+    font-size: 0.95rem;
     font-weight: 600;
     color: var(--color-ink);
-    line-height: 1.2;
-  }
-
-  .timer-cycle-pips {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin-top: 2px;
-  }
-
-  .cycle-pip {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--color-hairline-strong);
-    transition: all var(--duration-fast) var(--ease-out-quint);
-  }
-
-  .cycle-pip.active {
-    background: var(--color-primary);
-    box-shadow: 0 0 6px var(--color-primary-glow);
+    font-variant-numeric: tabular-nums;
   }
 
   .timer-actions {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
   }
 
   .timer-btn {
     padding: 4px 10px;
-    border-radius: var(--radius-sm);
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: var(--color-ink);
-    background: var(--color-canvas);
-    border: 1px solid var(--color-hairline);
-    gap: 4px;
+    border-radius: var(--radius-full);
+    font-size: 0.78rem;
+    font-weight: 600;
     transition: all var(--duration-fast) var(--ease-out-quint);
-  }
-
-  .timer-btn:hover {
-    border-color: var(--color-hairline-strong);
-    background: var(--color-surface-card);
   }
 
   .timer-btn.primary {
     background: var(--color-active-btn-bg);
     color: var(--color-active-btn-text);
     border: 1px solid var(--color-active-btn-border);
-    font-weight: 600;
   }
 
   .timer-btn.primary:hover {
-    background: var(--color-active-btn-bg);
     border-color: var(--color-primary-hover);
-    color: var(--color-active-btn-text);
-  }
-
-  .timer-btn.options {
-    color: var(--color-body);
-    font-weight: 500;
-  }
-
-  .timer-btn.options:hover {
-    color: var(--color-ink);
-  }
-
-  /* Tools Cluster */
-  .tools-cluster {
-    display: flex;
-    align-items: center;
-    gap: 4px;
   }
 
   .icon-dock-btn {
-    padding: 6px 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 7px;
     border-radius: var(--radius-full);
     color: var(--color-body);
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     font-weight: 500;
-    gap: 6px;
+    gap: 4px;
     background: transparent;
     transition: all var(--duration-fast) var(--ease-out-quint);
   }
@@ -421,14 +319,8 @@ const t = useTranslations(locale);
     background: var(--color-canvas);
   }
 
-  @media (max-width: 900px) {
-    .tool-label {
-      display: none;
-    }
-
-    .icon-dock-btn {
-      padding: 6px 8px;
-    }
+  .share-status-text:empty {
+    display: none;
   }
 
   @media (max-width: 640px) {
@@ -438,27 +330,18 @@ const t = useTranslations(locale);
     }
 
     .preset-pills-bar {
-      width: 100%;
-      justify-content: center;
+      max-width: 100%;
       overflow-x: auto;
     }
 
     .controls-dock {
-      width: 100%;
-      justify-content: space-between;
-      padding: var(--space-2);
-      gap: var(--space-1-5);
+      max-width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
     }
 
+    .timer-tag,
     .dock-btn span {
-      display: none;
-    }
-
-    .timer-tag {
-      display: none;
-    }
-
-    .timer-btn.options span {
       display: none;
     }
   }

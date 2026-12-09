@@ -1,23 +1,24 @@
 import { WakeLockManager } from '../engines/session/WakeLockManager';
 import { TimerManager } from '../engines/session/TimerManager';
+import { WakeTimerManager } from '../engines/session/WakeTimerManager';
 import { SceneManager } from '../engines/visual/SceneManager';
-import { RainRipplesScene } from '../engines/visual/scenes/RainRipples';
-import { OceanHarmonicsScene } from '../engines/visual/scenes/OceanHarmonics';
-import { Galaxy3DScene } from '../engines/visual/scenes/Galaxy3D';
-import { BreathingOrbScene } from '../engines/visual/scenes/BreathingOrb';
-import { ParticleUniverseScene } from '../engines/visual/scenes/ParticleUniverse';
-import { OrbitalAtomsScene } from '../engines/visual/scenes/OrbitalAtoms';
+import { registerAllScenes } from '../engines/visual/scenes/registry';
+import { openDocumentPiP } from '../engines/visual/pipWindow';
 import { AudioEngine } from '../engines/audio/AudioEngine';
 import { PreferencesEngine } from '../engines/preferences/PreferencesEngine';
 import { trackEvent, trackWakeLockStatus } from '../engines/analytics';
-import type { WakeLockStatus } from '../types';
+import type { FeatureFlags, TimerThemeId, WakeLockStatus } from '../types';
 
 export class NoSleepApp {
   private wakeLock = new WakeLockManager();
+  private wakeTimer = new WakeTimerManager();
   private timer = new TimerManager();
   private prefs = new PreferencesEngine();
   private audio = new AudioEngine();
   private sceneManager: SceneManager | null = null;
+  private currentSceneId: string = 'rain-ripples';
+  private sceneListeners: Set<(sceneId: string) => void> = new Set();
+  private refreshAutoHide: (() => void) | null = null;
   private lastWakeLockSource: string = 'unknown';
   private prevWakeLockStatus: WakeLockStatus = 'idle';
 
@@ -28,29 +29,25 @@ export class NoSleepApp {
     const canvas = document.getElementById('ambient-canvas') as HTMLCanvasElement;
     if (canvas) {
       this.sceneManager = new SceneManager(canvas);
-      this.sceneManager.registerScene('rain-ripples', () => new RainRipplesScene());
-      this.sceneManager.registerScene('ocean-harmonics', () => new OceanHarmonicsScene());
-      this.sceneManager.registerScene('galaxy', () => new Galaxy3DScene());
-      this.sceneManager.registerScene('orbit', () => new OrbitalAtomsScene());
-      this.sceneManager.registerScene('particles', () => new ParticleUniverseScene());
-      this.sceneManager.registerScene('breathing-orb', () => new BreathingOrbScene());
-
-      // Backwards-compatible aliases for topic routes
-      this.sceneManager.registerScene('rain', () => new RainRipplesScene());
-      this.sceneManager.registerScene('ocean', () => new OceanHarmonicsScene());
+      registerAllScenes(this.sceneManager);
     }
 
-    // 2. Apply saved theme & check URL hash for shared presets
-    this.prefs.applyTheme(this.prefs.getPreferences().theme);
+    // 2. Apply saved theme, low power mode, feature visibility & check URL hash
+    const initialPrefs = this.prefs.getPreferences();
+    this.prefs.applyTheme(initialPrefs.theme);
+    this.sceneManager?.setLowPowerMode(initialPrefs.lowPowerMode);
+    this.applyFeatureFlags();
 
     const activePreset = this.prefs.getActivePreset();
     this.applyPreset(activePreset, true);
 
     // 3. Setup UI bindings
     this.bindWakeLockUI();
+    this.bindWakeTimerUI();
     this.bindTimerUI();
     this.bindAudioMixerUI();
     this.bindModalsUI();
+    this.bindSettingsUI();
     this.bindThemeUI();
     this.bindPresetSelectors();
     this.bindFullscreenAndPiP();
@@ -60,15 +57,21 @@ export class NoSleepApp {
     if (window.location.hash) {
       const decoded = this.prefs.decodePresetFromHash(window.location.hash);
       if (decoded && decoded.sceneId) {
-        if (this.sceneManager) this.sceneManager.switchScene(decoded.sceneId);
+        this.switchVisualScene(decoded.sceneId);
         if (decoded.sounds) this.audio.applyPresetSounds(decoded.sounds);
       }
     }
   }
 
+  private switchVisualScene(sceneId: string, deferAnimation: boolean = false): void {
+    this.currentSceneId = sceneId;
+    this.sceneManager?.switchScene(sceneId, deferAnimation);
+    this.sceneListeners.forEach(cb => cb(sceneId));
+  }
+
   private applyPreset(preset: any, deferAnimation: boolean = false): void {
-    if (this.sceneManager && preset.sceneId) {
-      this.sceneManager.switchScene(preset.sceneId, deferAnimation);
+    if (preset.sceneId) {
+      this.switchVisualScene(preset.sceneId, deferAnimation);
     }
     if (preset.sounds) {
       this.audio.applyPresetSounds(preset.sounds);
@@ -161,67 +164,266 @@ export class NoSleepApp {
           if (heroBtnSub) heroBtnSub.textContent = fd.subIdle || 'Prevents your screen from sleeping, dimming, or locking.';
         }
       }
+
+      // Sync countdown timer & idle auto-hide behavior whenever Wake Lock status changes
+      if (status === 'active') {
+        this.wakeTimer.start();
+      } else if (status !== 'requesting') {
+        this.wakeTimer.stopAndReset();
+      }
+
+      const wakeState = this.wakeTimer.getState();
+      if (status === 'active' && !wakeState.isInfinite && headerLabel && headerBtn) {
+        headerLabel.textContent = `${headerBtn.dataset.labelActive || 'Active ●'} ${wakeState.formattedTime}`;
+      }
+
+      this.refreshAutoHide?.();
+    });
+  }
+
+  private bindWakeTimerUI(): void {
+    const durationPills = document.querySelectorAll<HTMLButtonElement>('.duration-pill[data-wake-minutes]');
+    const customBtn = document.getElementById('wake-custom-btn') as HTMLButtonElement | null;
+    const customRow = document.getElementById('wake-custom-row');
+    const customInput = document.getElementById('wake-custom-input') as HTMLInputElement | null;
+    const customApplyBtn = document.getElementById('wake-custom-apply-btn');
+    const themeRow = document.getElementById('wake-theme-row');
+    const themeChips = document.querySelectorAll<HTMLButtonElement>('.theme-chip[data-timer-theme]');
+    const heroTimerReadout = document.getElementById('hero-wake-timer-readout');
+    const headerBtn = document.getElementById('wakelock-toggle-btn');
+    const headerLabel = document.getElementById('wakelock-status-text');
+
+    const syncDurationButtons = (minutes: number | null) => {
+      const matchedPreset = ['25', '50', '120'].includes(String(minutes));
+      durationPills.forEach(pill => {
+        const val = pill.dataset.wakeMinutes;
+        const isActive = minutes === null ? val === 'inf' : val === String(minutes);
+        pill.classList.toggle('active', isActive);
+        pill.setAttribute('aria-pressed', String(isActive));
+      });
+
+      const isCustom = minutes !== null && !matchedPreset;
+      if (customBtn) {
+        customBtn.classList.toggle('active', isCustom);
+        customBtn.setAttribute('aria-pressed', String(isCustom));
+        customBtn.textContent = isCustom ? `${minutes}m` : 'Custom';
+      }
+
+      if (themeRow) {
+        themeRow.hidden = minutes === null;
+      }
+    };
+
+    const syncThemeButtons = (themeId: TimerThemeId) => {
+      themeChips.forEach(chip => {
+        const isActive = chip.dataset.timerTheme === themeId;
+        chip.classList.toggle('active', isActive);
+        chip.setAttribute('aria-pressed', String(isActive));
+      });
+    };
+
+    const applySelectedDuration = (minutes: number | null, deferAnimation: boolean = false) => {
+      this.prefs.setWakeDuration(minutes);
+      this.wakeTimer.setDuration(minutes);
+      syncDurationButtons(minutes);
+
+      if (minutes === null) {
+        if (customRow) customRow.hidden = true;
+        customBtn?.setAttribute('aria-expanded', 'false');
+        const activePreset = this.prefs.getActivePreset();
+        if (activePreset?.sceneId) {
+          this.switchVisualScene(activePreset.sceneId, deferAnimation);
+        }
+      } else {
+        const themeId = this.prefs.getPreferences().wakeTimerTheme || 'sand-hourglass';
+        syncThemeButtons(themeId);
+        this.switchVisualScene(themeId, deferAnimation);
+      }
+    };
+
+    // Hydrate from saved preferences
+    const savedPrefs = this.prefs.getPreferences();
+    syncThemeButtons(savedPrefs.wakeTimerTheme || 'sand-hourglass');
+    applySelectedDuration(savedPrefs.wakeDurationMinutes ?? null, true);
+
+    durationPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        const raw = pill.dataset.wakeMinutes;
+        const mins = raw === 'inf' ? null : parseInt(raw || '25', 10);
+        if (customRow) customRow.hidden = true;
+        customBtn?.setAttribute('aria-expanded', 'false');
+        applySelectedDuration(mins);
+        trackEvent('wake_timer_duration_selected', { duration_minutes: mins ?? 'infinity' });
+      });
+    });
+
+    customBtn?.addEventListener('click', () => {
+      if (!customRow) return;
+      const willOpen = customRow.hidden;
+      customRow.hidden = !willOpen;
+      customBtn.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen && customInput) {
+        const cur = this.prefs.getPreferences().wakeDurationMinutes;
+        if (cur && ![25, 50, 120].includes(cur)) customInput.value = String(cur);
+        customInput.focus();
+      }
+    });
+
+    const commitCustomMinutes = () => {
+      if (!customInput) return;
+      const parsed = parseInt(customInput.value, 10);
+      if (Number.isNaN(parsed) || parsed < 1) return;
+      const clamped = Math.min(1440, parsed);
+      customInput.value = String(clamped);
+      if (customRow) customRow.hidden = true;
+      customBtn?.setAttribute('aria-expanded', 'false');
+      applySelectedDuration(clamped);
+      trackEvent('wake_timer_duration_selected', { duration_minutes: clamped, custom: true });
+    };
+
+    customApplyBtn?.addEventListener('click', commitCustomMinutes);
+    customInput?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commitCustomMinutes();
+      }
+    });
+
+    themeChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const themeId = chip.dataset.timerTheme as TimerThemeId | undefined;
+        if (!themeId) return;
+        this.prefs.setWakeTimerTheme(themeId);
+        syncThemeButtons(themeId);
+        this.switchVisualScene(themeId);
+        trackEvent('wake_timer_theme_selected', { theme_id: themeId });
+      });
+    });
+
+    this.wakeTimer.onTick(state => {
+      if (heroTimerReadout) {
+        heroTimerReadout.hidden = state.isInfinite;
+        heroTimerReadout.textContent = state.formattedTime;
+      }
+
+      if (this.wakeLock.getStatus() === 'active' && headerLabel && headerBtn) {
+        const activeBase = headerBtn.dataset.labelActive || 'Active ●';
+        headerLabel.textContent = state.isInfinite ? activeBase : `${activeBase} ${state.formattedTime}`;
+      }
+
+      this.sceneManager?.setTimerProgress(
+        state.progress,
+        state.remainingSeconds,
+        state.totalSeconds,
+        !state.isInfinite && state.isRunning
+      );
+    });
+
+    this.wakeTimer.onComplete(() => {
+      this.wakeLock.release();
+      trackEvent('wake_timer_complete', {
+        duration_minutes: this.prefs.getPreferences().wakeDurationMinutes ?? 'infinity',
+      });
     });
   }
 
   private bindModalsUI(): void {
-    // Sound Mixer Modal
-    const mixerModal = document.getElementById('sound-mixer-modal');
-    const openMixerBtn = document.getElementById('open-mixer-btn');
-    const closeMixerBtn = document.getElementById('close-mixer-btn');
+    const modals: Array<[string, string, string]> = [
+      ['sound-mixer-modal', 'open-mixer-btn', 'close-mixer-btn'],
+      ['timer-modal', 'open-timer-modal-btn', 'close-timer-modal-btn'],
+      ['settings-modal', 'open-settings-btn', 'close-settings-btn'],
+    ];
 
-    const openMixer = () => {
-      if (mixerModal) {
-        mixerModal.classList.add('open');
-        mixerModal.setAttribute('aria-hidden', 'false');
-      }
+    const closeAllModals = () => {
+      modals.forEach(([modalId]) => {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+          modal.classList.remove('open');
+          modal.setAttribute('aria-hidden', 'true');
+        }
+      });
     };
 
-    const closeMixer = () => {
-      if (mixerModal) {
-        mixerModal.classList.remove('open');
-        mixerModal.setAttribute('aria-hidden', 'true');
-      }
-    };
+    modals.forEach(([modalId, openId, closeId]) => {
+      const modal = document.getElementById(modalId);
+      const openBtn = document.getElementById(openId);
+      const closeBtn = document.getElementById(closeId);
 
-    openMixerBtn?.addEventListener('click', openMixer);
-    closeMixerBtn?.addEventListener('click', closeMixer);
-    mixerModal?.addEventListener('click', (e) => {
-      if (e.target === mixerModal) closeMixer();
+      openBtn?.addEventListener('click', () => {
+        closeAllModals();
+        if (modal) {
+          modal.classList.add('open');
+          modal.setAttribute('aria-hidden', 'false');
+        }
+      });
+
+      const closeThis = () => {
+        if (modal) {
+          modal.classList.remove('open');
+          modal.setAttribute('aria-hidden', 'true');
+        }
+        this.refreshAutoHide?.();
+      };
+
+      closeBtn?.addEventListener('click', closeThis);
+      modal?.addEventListener('click', e => {
+        if (e.target === modal) closeThis();
+      });
     });
 
-    // Timer Options Modal
-    const timerModal = document.getElementById('timer-modal');
-    const openTimerBtn = document.getElementById('open-timer-modal-btn');
-    const closeTimerBtn = document.getElementById('close-timer-modal-btn');
-
-    const openTimer = () => {
-      if (timerModal) {
-        timerModal.classList.add('open');
-        timerModal.setAttribute('aria-hidden', 'false');
-      }
-    };
-
-    const closeTimer = () => {
-      if (timerModal) {
-        timerModal.classList.remove('open');
-        timerModal.setAttribute('aria-hidden', 'true');
-      }
-    };
-
-    openTimerBtn?.addEventListener('click', openTimer);
-    closeTimerBtn?.addEventListener('click', closeTimer);
-    timerModal?.addEventListener('click', (e) => {
-      if (e.target === timerModal) closeTimer();
-    });
-
-    // Close on Escape key
-    window.addEventListener('keydown', (e) => {
+    window.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
-        closeMixer();
-        closeTimer();
+        closeAllModals();
+        this.refreshAutoHide?.();
       }
     });
+  }
+
+  private bindSettingsUI(): void {
+    const prefs = this.prefs.getPreferences();
+
+    const flagInputs = document.querySelectorAll<HTMLInputElement>('input[data-feature-flag]');
+    flagInputs.forEach(input => {
+      const key = input.dataset.featureFlag as keyof FeatureFlags | undefined;
+      if (!key) return;
+      input.checked = Boolean(prefs.features[key]);
+
+      input.addEventListener('change', () => {
+        this.prefs.setFeatureFlag(key, input.checked);
+        this.applyFeatureFlags();
+        this.refreshAutoHide?.();
+        trackEvent('setting_feature_flag_change', { flag: key, enabled: input.checked });
+      });
+    });
+
+    const lowPowerInput = document.getElementById('setting-low-power') as HTMLInputElement | null;
+    if (lowPowerInput) {
+      lowPowerInput.checked = prefs.lowPowerMode;
+      lowPowerInput.addEventListener('change', () => {
+        this.prefs.setLowPowerMode(lowPowerInput.checked);
+        this.sceneManager?.setLowPowerMode(lowPowerInput.checked);
+        trackEvent('setting_low_power_change', { enabled: lowPowerInput.checked });
+      });
+    }
+  }
+
+  private applyFeatureFlags(): void {
+    const { features } = this.prefs.getPreferences();
+    const atmosphereBar = document.getElementById('atmosphere-bar');
+    const soundCluster = document.getElementById('sound-cluster');
+    const timerCluster = document.getElementById('timer-cluster');
+    const toolsCluster = document.getElementById('tools-cluster');
+    const controlsDock = document.getElementById('controls-dock');
+    const controlsWrapper = document.getElementById('controls-bar-wrapper');
+
+    if (atmosphereBar) atmosphereBar.hidden = !features.showAtmosphere;
+    if (soundCluster) soundCluster.hidden = !features.showAmbientSound;
+    if (timerCluster) timerCluster.hidden = !features.showPomodoro;
+    if (toolsCluster) toolsCluster.hidden = !features.showUtilityTools;
+
+    const hasDockClusters = features.showAmbientSound || features.showPomodoro || features.showUtilityTools;
+    if (controlsDock) controlsDock.hidden = !hasDockClusters;
+    if (controlsWrapper) controlsWrapper.hidden = !features.showAtmosphere && !hasDockClusters;
   }
 
   private bindThemeUI(): void {
@@ -285,17 +487,15 @@ export class NoSleepApp {
     this.timer.onComplete(mode => {
       if (mode === 'pomodoro') {
         // Sprint complete: Auto-transition visual canvas to calming Breathing Orb
-        if (this.sceneManager) {
-          this.sceneManager.switchScene('breathing-orb');
-        }
+        this.switchVisualScene('breathing-orb');
         const next = this.timer.advancePhase();
         this.timer.start();
         trackEvent('pomodoro_sprint_complete', { nextMode: next.nextMode, cycle: next.cycle });
       } else if (mode === 'shortBreak' || mode === 'longBreak') {
         // Break complete: Restore active preset visual scene and advance to next focus sprint
         const activePreset = this.prefs.getActivePreset();
-        if (this.sceneManager && activePreset?.sceneId) {
-          this.sceneManager.switchScene(activePreset.sceneId);
+        if (activePreset?.sceneId) {
+          this.switchVisualScene(activePreset.sceneId);
         }
         const next = this.timer.advancePhase();
         trackEvent('pomodoro_break_complete', { mode, nextCycle: next.cycle });
@@ -354,7 +554,7 @@ export class NoSleepApp {
       longBreakBtn?.classList.remove('active');
       sleepPills.forEach(p => p.classList.remove('active'));
       // Show Breathing Orb when explicitly selecting break
-      if (this.sceneManager) this.sceneManager.switchScene('breathing-orb');
+      this.switchVisualScene('breathing-orb');
     });
 
     longBreakBtn?.addEventListener('click', () => {
@@ -363,7 +563,7 @@ export class NoSleepApp {
       pomodoroBtn?.classList.remove('active');
       breakBtn?.classList.remove('active');
       sleepPills.forEach(p => p.classList.remove('active'));
-      if (this.sceneManager) this.sceneManager.switchScene('breathing-orb');
+      this.switchVisualScene('breathing-orb');
     });
 
     sleepPills.forEach(pill => {
@@ -472,34 +672,55 @@ export class NoSleepApp {
     const container = document.querySelector('.ambient-app-container') || document.body;
 
     let idleTimeoutId: number | null = null;
-    const IDLE_DELAY_MS = 2800; // 2.8s of no mouse movement in fullscreen
+    let manualZenMode = false;
+    let idleAutoHidden = false;
+    const IDLE_DELAY_MS = 2800; // 2.8s of no movement while fullscreen or screen awake active
 
-    const showOverlays = () => {
-      container.classList.remove('ambient-idle-hidden');
+    const syncIdleClass = () => {
+      container.classList.toggle('ambient-idle-hidden', manualZenMode || idleAutoHidden);
     };
+
+    const shouldAutoHide = (): boolean => {
+      if (document.fullscreenElement) return true;
+      const { features } = this.prefs.getPreferences();
+      return Boolean(features?.autoHideOnWakeLock && this.wakeLock.getStatus() === 'active');
+    };
+
+    const hasOpenModal = (): boolean =>
+      ['sound-mixer-modal', 'timer-modal', 'settings-modal'].some(id =>
+        document.getElementById(id)?.classList.contains('open')
+      );
 
     const hideOverlaysIfIdle = () => {
-      // Only hide if currently in fullscreen
-      if (!document.fullscreenElement) return;
-
-      // Do not hide if any modal is open
-      const mixerOpen = document.getElementById('sound-mixer-modal')?.classList.contains('open');
-      const timerOpen = document.getElementById('timer-modal')?.classList.contains('open');
-      if (mixerOpen || timerOpen) return;
-
-      container.classList.add('ambient-idle-hidden');
+      if (!shouldAutoHide() || hasOpenModal()) return;
+      idleAutoHidden = true;
+      syncIdleClass();
     };
 
-    const resetIdleTimer = () => {
-      showOverlays();
-
+    const clearIdleTimer = () => {
       if (idleTimeoutId !== null) {
         window.clearTimeout(idleTimeoutId);
         idleTimeoutId = null;
       }
+    };
 
-      if (document.fullscreenElement) {
+    const resetIdleTimer = () => {
+      idleAutoHidden = false;
+      syncIdleClass();
+      clearIdleTimer();
+
+      if (shouldAutoHide()) {
         idleTimeoutId = window.setTimeout(hideOverlaysIfIdle, IDLE_DELAY_MS);
+      }
+    };
+
+    this.refreshAutoHide = () => {
+      if (shouldAutoHide()) {
+        resetIdleTimer();
+      } else {
+        clearIdleTimer();
+        idleAutoHidden = false;
+        syncIdleClass();
       }
     };
 
@@ -507,25 +728,20 @@ export class NoSleepApp {
     document.addEventListener('fullscreenchange', () => {
       const isFs = !!document.fullscreenElement;
       document.documentElement.classList.toggle('is-fullscreen', isFs);
-
-      if (isFs) {
-        resetIdleTimer();
-      } else {
-        if (idleTimeoutId !== null) {
-          window.clearTimeout(idleTimeoutId);
-          idleTimeoutId = null;
-        }
-        showOverlays();
-      }
+      this.refreshAutoHide?.();
     });
 
-    // Inactivity listeners
+    // Inactivity listeners restore overlays and reset idle timer when active
     const activityEvents = ['mousemove', 'mousedown', 'pointermove', 'touchstart', 'keydown'];
     activityEvents.forEach(eventType => {
       window.addEventListener(
         eventType,
-        () => {
-          if (document.fullscreenElement) {
+        (e: Event) => {
+          if (eventType === 'keydown') {
+            const ke = e as KeyboardEvent;
+            if (ke.key === 'z' || ke.key === 'Z') return;
+          }
+          if (shouldAutoHide()) {
             resetIdleTimer();
           }
         },
@@ -556,53 +772,35 @@ export class NoSleepApp {
         toggleFullscreen();
       } else if ((e.key === 'z' || e.key === 'Z') && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
-        const isHidden = container.classList.toggle('ambient-idle-hidden');
-        if (!isHidden && document.fullscreenElement) {
+        manualZenMode = !manualZenMode;
+        if (!manualZenMode) {
+          idleAutoHidden = false;
+        }
+        syncIdleClass();
+        if (!manualZenMode && shouldAutoHide()) {
           resetIdleTimer();
         }
       }
     });
 
     pipBtn?.addEventListener('click', async () => {
-      // Document Picture-in-Picture API (Chrome 116+)
-      if ('documentPictureInPicture' in window) {
-        try {
-          const pipWindow = await (window as any).documentPictureInPicture.requestWindow({
-            width: 320,
-            height: 220,
-          });
-
-          pipWindow.document.body.innerHTML = `
-            <style>
-              body {
-                font-family: -apple-system, sans-serif;
-                background: #121210;
-                color: #f7f7f4;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                height: 100vh;
-                margin: 0;
-              }
-              h2 { font-size: 2rem; margin: 0; color: #f54e00; }
-              p { margin: 6px 0 0; font-size: 0.85rem; color: #807d72; }
-            </style>
-            <h2 id="pip-timer">${this.timer.getState().formattedTime}</h2>
-            <p>NoSleep Screen Awake Active</p>
-          `;
-
-          this.timer.onTick(state => {
-            const pipTimer = pipWindow.document.getElementById('pip-timer');
-            if (pipTimer) pipTimer.textContent = state.formattedTime;
-          });
-        } catch (err) {
-          console.warn('[NoSleep] Document PiP failed:', err);
-        }
-      } else {
-        alert('Picture-in-Picture window is currently supported in Chromium-based desktop browsers.');
+      try {
+        await openDocumentPiP({
+          timer: this.timer,
+          wakeTimer: this.wakeTimer,
+          wakeLock: this.wakeLock,
+          getActiveSceneId: () => this.currentSceneId,
+          onSceneSync: listener => {
+            this.sceneListeners.add(listener);
+            return () => this.sceneListeners.delete(listener);
+          },
+        });
+      } catch (err) {
+        console.warn('[NoSleep] Document PiP failed:', err);
       }
     });
+
+    this.refreshAutoHide();
   }
 
   private bindShareButton(): void {

@@ -31,4 +31,21 @@ describe('PreferencesEngine', () => {
     engine.setAnalyticsOptOut(true);
     expect(engine.getPreferences().analyticsOptOut).toBe(true);
   });
+
+  it('provides distraction-free feature flag defaults and toggles them cleanly', () => {
+    const engine = new PreferencesEngine();
+    const { features } = engine.getPreferences();
+    expect(features.autoHideOnWakeLock).toBe(true);
+    expect(features.showAtmosphere).toBe(false);
+    expect(features.showAmbientSound).toBe(false);
+    expect(features.showPomodoro).toBe(false);
+    expect(features.showUtilityTools).toBe(true);
+
+    engine.setFeatureFlag('showPomodoro', true);
+    engine.setFeatureFlag('showAmbientSound', true);
+    const updated = engine.getPreferences().features;
+    expect(updated.showPomodoro).toBe(true);
+    expect(updated.showAmbientSound).toBe(true);
+    expect(updated.showAtmosphere).toBe(false);
+  });
 });

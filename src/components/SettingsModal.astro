@@ -1,0 +1,297 @@
+---
+import type { SupportedLocale } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  locale: SupportedLocale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+const moduleFlags = [
+  {
+    key: 'showAtmosphere',
+    id: 'flag-showAtmosphere',
+    label: t('settings.atmosphere'),
+    desc: 'Rainy Evening, Deep Focus, Ocean Calm, Cosmic Galaxy',
+    defaultChecked: false,
+  },
+  {
+    key: 'showAmbientSound',
+    id: 'flag-showAmbientSound',
+    label: t('settings.ambientSound'),
+    desc: 'Background noise generator & 5-channel mixer bar',
+    defaultChecked: false,
+  },
+  {
+    key: 'showPomodoro',
+    id: 'flag-showPomodoro',
+    label: t('settings.pomodoro'),
+    desc: 'Focus sprint countdown (25/5 & 50/10) & sleep timer bar',
+    defaultChecked: false,
+  },
+  {
+    key: 'showUtilityTools',
+    id: 'flag-showUtilityTools',
+    label: t('settings.utilityTools'),
+    desc: 'Fullscreen, Floating PiP window & share preset buttons',
+    defaultChecked: true,
+  },
+];
+---
+
+<div id="settings-modal" class="settings-modal-backdrop" aria-hidden="true">
+  <div class="settings-sheet glass-surface" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="sheet-header">
+      <h2 id="settings-modal-title" class="sheet-title">{t('ui.settings')}</h2>
+      <button id="close-settings-btn" class="close-btn" aria-label="Close Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="settings-group">
+      <h3 class="settings-section-label">{t('settings.modules')}</h3>
+      <div class="settings-list">
+        {moduleFlags.map(item => (
+          <label class="setting-row" for={item.id}>
+            <span class="setting-copy">
+              <span class="setting-title">{item.label}</span>
+              <span class="setting-desc">{item.desc}</span>
+            </span>
+            <span class="switch-control">
+              <input
+                type="checkbox"
+                id={item.id}
+                class="setting-checkbox"
+                role="switch"
+                data-feature-flag={item.key}
+                checked={item.defaultChecked}
+              />
+              <span class="switch-track" aria-hidden="true"></span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h3 class="settings-section-label">{t('settings.behavior')}</h3>
+      <div class="settings-list">
+        <label class="setting-row" for="flag-autoHideOnWakeLock">
+          <span class="setting-copy">
+            <span class="setting-title">{t('settings.autoHideWakeLock')}</span>
+            <span class="setting-desc">Fades header and controls after idle while Screen Awake is active</span>
+          </span>
+          <span class="switch-control">
+            <input
+              type="checkbox"
+              id="flag-autoHideOnWakeLock"
+              class="setting-checkbox"
+              role="switch"
+              data-feature-flag="autoHideOnWakeLock"
+              checked={true}
+            />
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </label>
+
+        <label class="setting-row" for="setting-low-power">
+          <span class="setting-copy">
+            <span class="setting-title">{t('ui.lowPower')}</span>
+            <span class="setting-desc">Caps background canvas animation frame rate to extend battery life</span>
+          </span>
+          <span class="switch-control">
+            <input
+              type="checkbox"
+              id="setting-low-power"
+              class="setting-checkbox"
+              role="switch"
+              checked={false}
+            />
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .settings-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--color-surface-overlay);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+
+  .settings-modal-backdrop.open {
+    display: flex;
+  }
+
+  .settings-sheet {
+    width: 400px;
+    max-width: calc(100vw - var(--space-6));
+    max-height: calc(100vh - var(--space-8));
+    overflow-y: auto;
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    box-shadow: var(--shadow-modal);
+  }
+
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sheet-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .close-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-full);
+    color: var(--color-body);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .close-btn:hover {
+    color: var(--color-ink);
+    background: var(--color-hairline-soft);
+  }
+
+  .settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .settings-section-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-body);
+  }
+
+  .settings-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+    background: var(--color-canvas-soft);
+    overflow: hidden;
+  }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3-5, 14px);
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-out-quint);
+  }
+
+  .setting-row + .setting-row {
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .setting-row:hover {
+    background: var(--color-hairline-soft);
+  }
+
+  .setting-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .setting-title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    line-height: 1.3;
+  }
+
+  .setting-desc {
+    font-size: 0.76rem;
+    color: var(--color-body);
+    line-height: 1.35;
+  }
+
+  .switch-control {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .setting-checkbox {
+    position: absolute;
+    opacity: 0;
+    width: 38px;
+    height: 22px;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .switch-track {
+    width: 38px;
+    height: 22px;
+    border-radius: var(--radius-full);
+    background: var(--color-hairline-strong);
+    position: relative;
+    transition: background var(--duration-fast) var(--ease-out-quint);
+  }
+
+  .switch-track::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform var(--duration-fast) var(--ease-spring);
+  }
+
+  .setting-checkbox:checked + .switch-track {
+    background: var(--color-primary);
+  }
+
+  .setting-checkbox:checked + .switch-track::after {
+    transform: translateX(16px);
+  }
+
+  .setting-checkbox:focus-visible + .switch-track {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch-track,
+    .switch-track::after {
+      transition: none;
+    }
+  }
+</style>
