@@ -1,8 +1,13 @@
 import type { IScene } from '../SceneManager';
-import { clamp01, getTimerThemePalette, resolveVisualProgress } from './timerSceneUtils';
+import {
+  clamp01,
+  drawCanvasTimerBadge,
+  getTimerThemePalette,
+  resolveVisualProgress,
+} from './timerSceneUtils';
 
 /**
- * Precision astronomical dial showing remaining timer arc and orbiting ember.
+ * Precision astronomical dial showing remaining timer arc, orbiting ember, and readout.
  */
 export class SolarArcScene implements IScene {
   public id = 'solar-arc';
@@ -12,6 +17,8 @@ export class SolarArcScene implements IScene {
   private height = 0;
   private elapsed = 0;
   private timerProgress = 0;
+  private remainingSeconds = 0;
+  private totalSeconds = 0;
   private isTimedActive = false;
 
   public init(_ctx: CanvasRenderingContext2D, width: number, height: number): void {
@@ -27,11 +34,13 @@ export class SolarArcScene implements IScene {
 
   public onTimerProgress(
     progress: number,
-    _remainingSeconds: number,
-    _totalSeconds: number,
+    remainingSeconds: number,
+    totalSeconds: number,
     isTimedActive: boolean
   ): void {
     this.timerProgress = progress;
+    this.remainingSeconds = remainingSeconds;
+    this.totalSeconds = totalSeconds;
     this.isTimedActive = isTimedActive;
   }
 
@@ -42,8 +51,8 @@ export class SolarArcScene implements IScene {
     const remaining = clamp01(1 - progress);
 
     const cx = this.width * 0.5;
-    const cy = this.height * 0.5;
-    const radius = Math.min(this.width, this.height) * 0.37;
+    const cy = this.height * 0.48;
+    const radius = Math.min(this.width, this.height) * 0.33;
     const startAngle = -Math.PI / 2;
     const endAngle = startAngle + Math.PI * 2 * remaining;
 
@@ -56,7 +65,7 @@ export class SolarArcScene implements IScene {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // 2. Architectural Dial Ticks (12 hour marks + 60 fine subdivisions)
+    // 2. Architectural Dial Ticks (12 major marks + 60 fine subdivisions)
     for (let i = 0; i < 60; i++) {
       const isMajor = i % 5 === 0;
       const angle = (i / 60) * Math.PI * 2 - Math.PI / 2;
@@ -76,7 +85,7 @@ export class SolarArcScene implements IScene {
       ctx.beginPath();
       ctx.arc(cx, cy, radius, startAngle, endAngle);
       ctx.strokeStyle = palette.accentPrimary;
-      ctx.lineWidth = Math.max(2.5, radius * 0.025);
+      ctx.lineWidth = Math.max(2.5, radius * 0.028);
       ctx.lineCap = 'round';
       ctx.stroke();
 
@@ -96,9 +105,21 @@ export class SolarArcScene implements IScene {
 
       ctx.fillStyle = palette.accentPrimary;
       ctx.beginPath();
-      ctx.arc(headX, headY, Math.max(4, radius * 0.032), 0, Math.PI * 2);
+      ctx.arc(headX, headY, Math.max(4, radius * 0.036), 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // Compact theme-aware timer readout anchored below dial perimeter
+    drawCanvasTimerBadge(
+      ctx,
+      cx,
+      cy + radius + 22,
+      this.remainingSeconds,
+      this.totalSeconds,
+      this.isTimedActive,
+      palette,
+      this.height
+    );
 
     ctx.restore();
   }

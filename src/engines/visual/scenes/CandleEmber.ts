@@ -1,5 +1,11 @@
 import type { IScene } from '../SceneManager';
-import { clamp01, getTimerThemePalette, lerp, resolveVisualProgress } from './timerSceneUtils';
+import {
+  clamp01,
+  drawCanvasTimerBadge,
+  getTimerThemePalette,
+  lerp,
+  resolveVisualProgress,
+} from './timerSceneUtils';
 
 interface EmberSpark {
   xDrift: number;
@@ -20,6 +26,8 @@ export class CandleEmberScene implements IScene {
   private height = 0;
   private elapsed = 0;
   private timerProgress = 0;
+  private remainingSeconds = 0;
+  private totalSeconds = 0;
   private isTimedActive = false;
   private sparks: EmberSpark[] = [];
 
@@ -43,11 +51,13 @@ export class CandleEmberScene implements IScene {
 
   public onTimerProgress(
     progress: number,
-    _remainingSeconds: number,
-    _totalSeconds: number,
+    remainingSeconds: number,
+    totalSeconds: number,
     isTimedActive: boolean
   ): void {
     this.timerProgress = progress;
+    this.remainingSeconds = remainingSeconds;
+    this.totalSeconds = totalSeconds;
     this.isTimedActive = isTimedActive;
   }
 
@@ -59,8 +69,8 @@ export class CandleEmberScene implements IScene {
     const remaining = clamp01(1 - progress);
 
     const cx = this.width * 0.5;
-    const baseBottom = this.height * 0.86;
-    const maxCandleH = Math.min(this.height * 0.54, 340);
+    const baseBottom = this.height * 0.8;
+    const maxCandleH = Math.min(this.height * 0.5, 320);
     const candleH = lerp(maxCandleH * 0.14, maxCandleH, remaining);
     const candleW = Math.max(28, Math.min(this.width * 0.14, 72));
     const waxTopY = baseBottom - candleH;
@@ -69,7 +79,7 @@ export class CandleEmberScene implements IScene {
     ctx.save();
 
     // 1. Broad Warm Radiant Horizon Aura
-    const auraR = Math.min(this.width, this.height) * (0.45 + remaining * 0.15);
+    const auraR = Math.min(this.width, this.height) * (0.44 + remaining * 0.15);
     const auraGrad = ctx.createRadialGradient(cx + sway, waxTopY - 18, 4, cx, waxTopY, auraR);
     auraGrad.addColorStop(0, 'rgba(245, 78, 0, 0.22)');
     auraGrad.addColorStop(0.45, 'rgba(192, 133, 50, 0.08)');
@@ -79,7 +89,14 @@ export class CandleEmberScene implements IScene {
     ctx.arc(cx, waxTopY, auraR, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Architectural Translucent Candle Body
+    // 2. Subtle Architectural Plinth Line & Translucent Candle Body
+    ctx.strokeStyle = palette.frameStroke;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - candleW * 0.85, baseBottom);
+    ctx.lineTo(cx + candleW * 0.85, baseBottom);
+    ctx.stroke();
+
     const waxGrad = ctx.createLinearGradient(0, waxTopY, 0, baseBottom);
     waxGrad.addColorStop(0, palette.isDark ? 'rgba(247, 247, 244, 0.18)' : 'rgba(38, 37, 30, 0.12)');
     waxGrad.addColorStop(1, palette.isDark ? 'rgba(247, 247, 244, 0.05)' : 'rgba(38, 37, 30, 0.04)');
@@ -88,7 +105,7 @@ export class CandleEmberScene implements IScene {
     ctx.strokeStyle = palette.frameStroke;
     ctx.lineWidth = 1.25;
     ctx.beginPath();
-    ctx.roundRect(cx - candleW * 0.5, waxTopY, candleW, candleH, [8, 8, 4, 4]);
+    ctx.roundRect(cx - candleW * 0.5, waxTopY, candleW, candleH, [8, 8, 2, 2]);
     ctx.fill();
     ctx.stroke();
 
@@ -121,6 +138,18 @@ export class CandleEmberScene implements IScene {
       ctx.arc(sx, sy, s.size * (1 - s.yProgress * 0.45), 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // Compact theme-aware timer readout neatly anchored below plinth
+    drawCanvasTimerBadge(
+      ctx,
+      cx,
+      baseBottom + 22,
+      this.remainingSeconds,
+      this.totalSeconds,
+      this.isTimedActive,
+      palette,
+      this.height
+    );
 
     ctx.restore();
   }
