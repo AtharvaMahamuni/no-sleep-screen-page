@@ -91,18 +91,18 @@ test.describe('NoSleep Core Application', () => {
     const atmosphereBtn = page.locator('#atmosphere-btn');
     await expect(atmosphereBtn).toBeVisible();
 
-    // Default active is rainy-evening
-    await expect(page.locator('[data-preset-id="rainy-evening"]')).toHaveClass(/active/);
+    // Default active is cosmic-galaxy
+    await expect(page.locator('[data-preset-id="cosmic-galaxy"]')).toHaveClass(/active/);
 
     // Click Atmosphere -> cycles through presets
+    await atmosphereBtn.click();
+    await expect(page.locator('[data-preset-id="rainy-evening"]')).toHaveClass(/active/);
+
     await atmosphereBtn.click();
     await expect(page.locator('[data-preset-id="deep-focus"]')).toHaveClass(/active/);
 
     await atmosphereBtn.click();
     await expect(page.locator('[data-preset-id="ocean-calm"]')).toHaveClass(/active/);
-
-    await atmosphereBtn.click();
-    await expect(page.locator('[data-preset-id="cosmic-galaxy"]')).toHaveClass(/active/);
   });
 
   test('sound mixer and timer modals open and close when enabled', async ({ page }) => {

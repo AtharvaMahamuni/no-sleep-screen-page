@@ -242,7 +242,7 @@ export class PreferencesEngine {
       theme: 'system',
       reducedMotion: false,
       lowPowerMode: false,
-      activePresetId: 'rainy-evening',
+      activePresetId: 'cosmic-galaxy',
       customPresets: [],
       lastUsedMasterVolume: 0.8,
       analyticsOptOut: false,

@@ -6,7 +6,8 @@ describe('PreferencesEngine', () => {
     const engine = new PreferencesEngine();
     const active = engine.getActivePreset();
     expect(active).toBeTruthy();
-    expect(active.id).toBe('rainy-evening');
+    expect(active.id).toBe('cosmic-galaxy');
+    expect(active.sceneId).toBe('galaxy');
     expect(active.sounds.length).toBeGreaterThan(0);
   });
 

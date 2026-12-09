@@ -16,7 +16,7 @@ export class NoSleepApp {
   private prefs = new PreferencesEngine();
   private audio = new AudioEngine();
   private sceneManager: SceneManager | null = null;
-  private currentSceneId: string = 'rain-ripples';
+  private currentSceneId: string = 'galaxy';
   private sceneListeners: Set<(sceneId: string) => void> = new Set();
   private refreshAutoHide: (() => void) | null = null;
   private lastWakeLockSource: string = 'unknown';
@@ -625,6 +625,13 @@ export class NoSleepApp {
 
   private bindPresetSelectors(): void {
     const presetPills = document.querySelectorAll('.preset-pill[data-preset-id]');
+    const initialId = this.prefs.getActivePreset().id;
+    presetPills.forEach(p => {
+      const isMatch = p.getAttribute('data-preset-id') === initialId;
+      p.classList.toggle('active', isMatch);
+      p.setAttribute('aria-checked', String(isMatch));
+    });
+
     presetPills.forEach(pill => {
       pill.addEventListener('click', () => {
         const presetId = pill.getAttribute('data-preset-id');
